@@ -12,14 +12,14 @@ One backlog. Capacity is the first ninety seconds, not the dock.
 |---|---|---|---|
 | 1 | **Playtest cohort n≥6** | Harness exists; no human rows yet. | Six rows in [`PLAYTESTS.md`](PLAYTESTS.md) with comfort + 90s + legibility. |
 | 2 | **Pause Dark expansion** | War modules outran the pillars. | No new Dark features until playtest rows land. |
-| 3 | **Re-measure weather flash on live** | Calm streak pass landed (non-additive currents, slow advect). | Under Calm, `pitch=currents` flash samples <3/s on Pages. |
-| 4 | **Runtime alloc counter** | `noteAlloc` API + static lint; E9 wants per-tick budgets. | Profiler / `--trace` budget under golden. |
-| 5 | **Venus GPGPU thick-air parity** | CPU isothermal; shader may still band. | GPU path matches trop–pole band when float-FB exists. |
-| 6 | **Enable GPU CI runner** | Workflow exists; needs float-FB host. | Repo var `ORRERY_REQUIRE_GPU=1` on a runner that passes `parity:gpu`. |
-| 7 | **Ares summer column recovery** | Winter freezes ~28%; summer scale stays low. | Equinox / summer pressure rises toward mean. |
-| 8 | **Cryosphere Earth tighten** | IceFrac band OK; growth still sketchy inland. | Ice growth/melt closes remaining gap vs reference. |
-| 9 | **Commit / ship a build** | Quality + fidelity gates green; playtests pending. | Tag or release note after n≥6 rows. |
-| 10 | **Look temporal / E30 wave** | Material LOD + descent + creatures capacity landed. | Promote render interpolation + dirty colour uploads from look-finesse audit when capacity frees. |
+| 3 | **Runtime alloc counter** | `noteAlloc` API + static lint; E9 wants per-tick budgets. | Profiler / `--trace` budget under golden. |
+| 4 | **Venus GPGPU thick-air parity** | CPU isothermal; shader may still band. | GPU path matches trop–pole band when float-FB exists. |
+| 5 | **Enable GPU CI runner** | Workflow exists; needs float-FB host. | Repo var `ORRERY_REQUIRE_GPU=1` on a runner that passes `parity:gpu`. |
+| 6 | **Ares summer column recovery** | Winter freezes ~28%; summer scale stays low. | Equinox / summer pressure rises toward mean. |
+| 7 | **Cryosphere Earth tighten** | IceFrac band OK; growth still sketchy inland. | Ice growth/melt closes remaining gap vs reference. |
+| 8 | **Commit / ship a build** | Quality + fidelity gates green; playtests pending. | Tag or release note after n≥6 rows. |
+| 9 | **Look temporal / E30 wave** | Material LOD + descent + creatures capacity landed. | Promote render interpolation + dirty colour uploads from look-finesse audit when capacity frees. |
+| 10 | **Confirm Pages flash on live** | Local `pitch=currents` now ~0.3% samples >3/s (was ~40%). | Same metric on `mhsenkow.github.io/orrery` after this deploy. |
 
 ---
 
@@ -34,6 +34,8 @@ One backlog. Capacity is the first ninety seconds, not the dock.
 **Perf/visuals capacity slice** — `perf-baseline.json` + smoke ratchet; frame/tick timing; skip origin by default + Watch formation; Calm lights default on (aurora/stars/pulses gated); pixel-budget DPR + catch-up tick cap. Full audit stays in the plan, not a new backlog file.
 
 **Look/feel finesse capacity** — weather currents non-additive under Calm; local storm/cue calm parity; land/ice Fresnel + diagram look; pupil exposure lag; `beginDescent` on keyboard/pinch; two-sided cam blend; `canopySwayAtZoom` + silhouette rims + distance gait; orbit entity rim light. Full 250 stays in-plan, not a new backlog file.
+
+**Weather-view flash (local re-measure)** — `pitch=currents` WCAG-style samples >3 flashes/s fell from ~40% to **~0.3%** (Calm on/off both); mean ~0.05 flashes/s. Confirm on Pages after deploy.
 
 See [`briefs/shipped.md`](briefs/shipped.md).
 
