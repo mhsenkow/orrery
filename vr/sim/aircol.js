@@ -38,7 +38,7 @@
  *  2.58 MB for the rock. Cost is held down by striping: a quarter of the grid
  *  is rebuilt each tick, which is invisible in fields this smooth.
  *
- *  @provenance measured
+ *  @provenance tagged-module
  */
 
 import { NC, DIR, AREA } from '../sphere.js';

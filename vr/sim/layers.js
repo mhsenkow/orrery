@@ -1,3 +1,4 @@
+// @provenance look
 /** Height layer stack. `W.h` stays the composite the rest of the sim reads.
  *  Base is generated land (and later, sim-absorbed change). Paint layers are
  *  offsets with opacity, blend, hide, mask, and their own undo snapshots. */

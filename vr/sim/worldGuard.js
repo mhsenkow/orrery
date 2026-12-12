@@ -1,5 +1,8 @@
-/** World field guards — architecture-400 P21 / P41.
+// @provenance look
+/** World field guards — architecture-400 P21 / P41 + Big Idea #13.
  *  Opt-in via W.debugAssert === 'throw' or ?assert=1 / wrapWorldDebug(W).
+ *  When `seal: true`, rejects ANY unknown W key not declared on initial W,
+ *  in FIELD_BY_NAME (fields.js), or in ALLOW_DYNAMIC.
  */
 
 import { FIELD_BY_NAME } from './fields.js';
@@ -55,11 +58,10 @@ export function wrapWorldDebug(W, opts = {}) {
   const proxy = new Proxy(W, {
     set(target, prop, value, receiver) {
       if (typeof prop !== 'string') return Reflect.set(target, prop, value, receiver);
-      known.add(prop);
 
-      // P41 — known misspellings only (case-sensitive; never match seaLevel)
-      if (prop === 'tempreature' || prop === 'meanTemprature' || prop === 'sealevel' || prop === 'lifee') {
-        throw new Error(`[P41] unknown W field '${prop}' (typo?)`);
+      // P41 — strict seal: reject any undeclared W property (catches all typos, not just 4)
+      if (seal && !known.has(prop)) {
+        throw new Error(`[P41] unknown W field '${prop}' (declare in vr/sim/fields.js)`);
       }
 
       if (owners && FIELD_BY_NAME[prop] && target.debugAssert === 'throw') {
@@ -77,12 +79,17 @@ export function wrapWorldDebug(W, opts = {}) {
       return Reflect.set(target, prop, value, receiver);
     },
     defineProperty(target, prop, desc) {
-      if (typeof prop === 'string') known.add(prop);
+      if (typeof prop === 'string') {
+        if (seal && !known.has(prop)) {
+          throw new Error(`[P41] unknown W field '${prop}' (declare in vr/sim/fields.js)`);
+        }
+        known.add(prop);
+      }
       return Reflect.defineProperty(target, prop, desc);
     },
   });
 
-  Object.defineProperty(proxy, '__orreryGuarded', { value: true, enumerable: false });
+  Reflect.defineProperty(W, '__orreryGuarded', { value: true, enumerable: false });
   return proxy;
 }
 

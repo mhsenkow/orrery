@@ -1,3 +1,4 @@
+// @provenance look
 /** World definition runtime: the join, the look, the names.
  *
  *  Tables are compiled from vr/data/worlds/definitions.json + features.json.

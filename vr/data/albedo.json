@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "tag": "measured",
+  "citation": "NASA CERES / Stephens et al. 2015 / Warren 1982",
+  "surfaces": {
+    "deepOcean": { "albedo": 0.06, "tag": "measured", "note": "Clear open pelagic ocean at moderate solar zenith" },
+    "coastalShelf": { "albedo": 0.09, "tag": "measured", "note": "Shallow continental shelf with suspended sediment" },
+    "basalt": { "albedo": 0.09, "tag": "measured", "note": "Dark mafic igneous rock (lunar maria, oceanic crust)" },
+    "granite": { "albedo": 0.18, "tag": "measured", "note": "Felsic continental crust" },
+    "forestCanopy": { "albedo": 0.14, "tag": "measured", "note": "Closed broad-leaf / needle-leaf forest" },
+    "grassland": { "albedo": 0.21, "tag": "measured", "note": "Temperate steppe / savanna" },
+    "desertSand": { "albedo": 0.36, "tag": "measured", "note": "Quartz-rich arid desert" },
+    "seaIce": { "albedo": 0.58, "tag": "measured", "note": "Multi-year sea ice with melt ponds" },
+    "freshSnow": { "albedo": 0.82, "tag": "measured", "note": "Fine-grain dry polar snow" },
+    "stratusCloud": { "albedo": 0.52, "tag": "measured", "note": "Low marine stratocumulus deck" },
+    "venusCloud": { "albedo": 0.76, "tag": "measured", "note": "H2SO4 upper cloud deck (Bond albedo 0.76)" }
+  }
+}

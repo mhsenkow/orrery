@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Countries — who owns which cell.
  *
  *  The Evil desk launches at "somebody else" by dot product. That is not a

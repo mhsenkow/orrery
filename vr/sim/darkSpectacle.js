@@ -1,3 +1,4 @@
+// @provenance look
 /** Dark spectacle — per-weapon signatures and elevated 3D FX.
  *
  *  Nukes already own flash → ring → mushroom. Everything else was a white

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "tag": "measured",
+  "citation": "International Commission on Stratigraphy (ICS 2024/12)",
+  "earthAgeMa": 4567.3,
+  "eons": [
+    { "id": "Hadean", "startMa": 4567.3, "endMa": 4031.0 },
+    { "id": "Archean", "startMa": 4031.0, "endMa": 2500.0 },
+    { "id": "Proterozoic", "startMa": 2500.0, "endMa": 538.8 },
+    { "id": "Phanerozoic", "startMa": 538.8, "endMa": 0.0 }
+  ],
+  "eras": [
+    { "id": "Paleozoic", "eon": "Phanerozoic", "startMa": 538.8, "endMa": 251.902 },
+    { "id": "Mesozoic", "eon": "Phanerozoic", "startMa": 251.902, "endMa": 66.0 },
+    { "id": "Cenozoic", "eon": "Phanerozoic", "startMa": 66.0, "endMa": 0.0 }
+  ]
+}

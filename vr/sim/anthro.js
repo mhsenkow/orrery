@@ -22,6 +22,7 @@
  *  reads — `life`, `build`, `fire`, `nutrientN/P` — so nothing else needed
  *  teaching. `pickBehav` in agents.js flees toxin and radiation the same way it
  *  already fled ash.
+ *  @provenance tagged-module
  */
 
 import { clamp } from '../math.js';
@@ -29,17 +30,19 @@ import { NC, NBR, DIR, NBR_E, NBR_N, NBR_ICHORD } from '../sphere.js';
 import { rngOf } from './rng.js';
 import { igniteFire } from './fire.js';
 
-/** Below this a cell is clean and leaves the active list. */
+/* numeric: below this a cell is clean and leaves the active list */
 const GONE = 0.004;
 
-/* Per-tick survival fractions. These are the character of each hazard and the
-   reason they do not feel alike: toxin outlasts a human life, radiation outlasts
-   the civilisation that made it, a war ends, and an epidemic ends fastest of all. */
-const TOXIN_KEEP = 0.9985;   // half-life ~460 ticks
-const RAD_KEEP = 0.99975;    // half-life ~2 770 ticks (long-lived isotopes)
-const RAD_SHORT_KEEP = 0.97; // half-life ~23 ticks (iodine-class)
-const WAR_KEEP = 0.982;      // half-life ~38 ticks
-const DISEASE_KEEP = 0.972;  // half-life ~24 ticks in a cell, but it reinfects
+/* fitted: per-tick survival fraction, half-life ~460 ticks */
+const TOXIN_KEEP = 0.9985;
+/* fitted: long-lived isotope survival fraction, half-life ~2770 ticks */
+const RAD_KEEP = 0.99975;
+/* fitted: short-lived iodine-class survival fraction, half-life ~23 ticks */
+const RAD_SHORT_KEEP = 0.97;
+/* fitted: contested front decay survival fraction, half-life ~38 ticks */
+const WAR_KEEP = 0.982;
+/* fitted: local epidemic decay survival fraction, half-life ~24 ticks */
+const DISEASE_KEEP = 0.972;
 
 function ensure(W) {
   if (!W.toxin || W.toxin.length !== NC) {

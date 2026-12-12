@@ -5,6 +5,7 @@
 import { mulberry32, clamp } from './math.js';
 import { NC, DIR, NBR } from './sphere.js';
 import { W } from './world.js';
+import { advanceGait } from './sim/motionCraft.js';
 import { logEvent } from './chronicle.js';
 import { KIND_RGB, cladeRGB } from './sim/lifeColour.js';
 import { rngOf } from './sim/rng.js';
@@ -883,6 +884,17 @@ function writePos(n, c) {
   ENT.data[o + 2] = z * rr;
 }
 
+/** Smooth continuous juvenile -> adult -> elder body-scale curve (Wave 4 #12).
+ *  Replaces discrete size jumps so creatures visibly grow over their lifespan. */
+export function growthScaleForAge(age = 12, adultAge = 18) {
+  const a = Math.max(0, Number.isFinite(age) ? age : 12);
+  const k = Math.max(1, adultAge || 18);
+  const u = a / k;
+  const juvenile = 0.48 + 0.52 * (1 - Math.exp(-2.4 * u));
+  const elder = u > 1.2 ? Math.min(0.08, (u - 1.2) * 0.04) : 0;
+  return juvenile + elder;
+}
+
 /** Interpolate beings between cells on the presentation clock. */
 export function presentAgents() {
   const t = presentTime();
@@ -907,14 +919,21 @@ export function presentAgents() {
       x /= l; y /= l; z /= l;
       rr = rrAt(pc) + (rr - rrAt(pc)) * e;
     }
-    ENT.data[o] = x * rr;
-    ENT.data[o + 1] = y * rr;
-    ENT.data[o + 2] = z * rr;
+    const px0 = ENT.data[o], py0 = ENT.data[o + 1], pz0 = ENT.data[o + 2];
+    const nx0 = x * rr, ny0 = y * rr, nz0 = z * rr;
+    const distMoved = (px0 || py0 || pz0) ? Math.hypot(nx0 - px0, ny0 - py0, nz0 - pz0) : 0;
+    const headingRad = distMoved > 1e-6 ? Math.atan2(nz0 - pz0, nx0 - px0) : null;
+    const gait = advanceGait(m, distMoved, headingRad, 0.016);
+    const bobLift = 1 + gait.bobY * 0.008;
+    ENT.data[o] = nx0 * bobLift;
+    ENT.data[o + 1] = ny0 * bobLift;
+    ENT.data[o + 2] = nz0 * bobLift;
 
     /* Behaviour read from orbit — tint and pulse so hunts/flees aren't invisible. */
     const base = m.baseScale || ENT.data[o + 3] || 0.015;
     if (m.baseScale == null) m.baseScale = base;
-    let sc = base;
+    const growthK = m.age != null ? growthScaleForAge(m.age, m.adultAge || 18) : 1;
+    let sc = base * growthK * gait.squash;
     let tr = m.baseR ?? ENT.data[o + 5];
     let tg = m.baseG ?? ENT.data[o + 6];
     let tb = m.baseB ?? ENT.data[o + 7];

@@ -1,3 +1,4 @@
+// @provenance look
 /** Field hash for golden / round-trip — quality-400 F25.
  *  Extracted from headless so tests import without running the CLI. */
 

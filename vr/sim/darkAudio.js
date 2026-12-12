@@ -1,3 +1,4 @@
+// @provenance look
 /** Thin audio hooks for dark-400 R (§341–360).
  *
  *  Budget: `W.dark.audioBudgetMs` (default 0.5 ms wall on the tick path).

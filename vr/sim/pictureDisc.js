@@ -1,3 +1,4 @@
+// @provenance look
 /** CPU orthographic disc of a world — the picture without a GPU.
  *
  *  Vertex colour is what the globe ships. This splat of sampleLand onto a

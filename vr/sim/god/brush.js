@@ -6,6 +6,7 @@ import { clamp } from '../../math.js';
 import { NC, DIR, NBR, AREA, dirToCell } from '../../sphere.js';
 import { W } from '../../world.js';
 import { snapshotActiveLayer, restoreLayerSnapshot } from '../layers.js';
+import { setBrushPreview } from '../brushImpulse.js';
 
 /** Earth radius km — used to convert angular brush to surface km. */
 const R_KM = 6371;
@@ -301,12 +302,16 @@ export function paintBrush(cell, fn, opts = {}) {
 }
 
 /** Build preview disc for UI — the cells that will actually be painted. */
-export function previewBrush(cell) {
+export function previewBrush(cell, toolId = 'default') {
   BRUSH.preview = [];
   BRUSH.previewCenter = cell;
-  if (cell < 0) return BRUSH.preview;
+  if (cell < 0) {
+    setBrushPreview(-1, 0, toolId, false);
+    return BRUSH.preview;
+  }
   cell = snapCell(cell);
   BRUSH.previewCenter = cell;
+  setBrushPreview(cell, BRUSH.pinpoint ? 0.025 : BRUSH.radiusRad, toolId, true);
   if (BRUSH.pinpoint) {
     BRUSH.preview.push(cell);
     for (let k = 0; k < 4; k++) {

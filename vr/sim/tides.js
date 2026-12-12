@@ -1,5 +1,6 @@
 /** Lunar/solar tidal potential + breathing shore + basin range.
- *  Moon phase and direction owned by sky.js — this module reads only. */
+ *  Moon phase and direction owned by sky.js — this module reads only.
+ *  @provenance tagged-module */
 
 import { NC, DIR, NBR } from '../sphere.js';
 import { clamp } from '../math.js';

@@ -1,3 +1,4 @@
+// @provenance look
 /** Precomputed atmospheric scattering helpers (Bruneton-inspired, toy fidelity).
  *  Transmittance + multiple-scatter LUTs for the planet / atmo shaders. */
 

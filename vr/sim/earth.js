@@ -1,8 +1,10 @@
+// @provenance tagged-module
 /** Earth calibration helpers — land fraction, polar ice, Holocene-ish biosphere. */
 
 import { clamp } from '../math.js';
 import { NC, AREA, NBR } from '../sphere.js';
 import { rngOf } from './rng.js';
+import { syncUnlockedClass } from './lifeclass.js';
 import { updateContinentality } from './hydro.js';
 
 /** Binary-search sea level so area-weighted land fraction ≈ target (Earth ≈ 0.29). */
@@ -85,7 +87,7 @@ export function primeEarthMoisture(W) {
  */
 export function seedEarthBiosphere(W) {
   const rng = rngOf(W, 'rngBio');
-  W.unlockedClass = Math.max(W.unlockedClass, 6);
+  syncUnlockedClass(W, 6);
   if (W.gases.O2 < 0.20) W.gases.O2 = 0.21;
   if (W.gases.N2 < 0.70) W.gases.N2 = 0.78;
 

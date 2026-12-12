@@ -11,17 +11,18 @@
  *  Sparse by construction. A quiet planet costs one array-length check; a
  *  thunderstorm costs its own strikes and nothing else. There is no per-cell
  *  sweep anywhere in here.
+ *  @provenance tagged-module
  */
 
 import { NC, NBR } from '../sphere.js';
 import { clamp } from '../math.js';
 import { rngOf } from './rng.js';
 
-/** Below this a flash is spent. */
+/* numeric: below this a flash is spent */
 const OUT = 0.02;
-/** Flashes are brief: this is per tick, so a bolt is gone in a few ticks. */
+/* fitted: flash intensity decay per tick */
 const FLASH_DECAY = 0.62;
-/** Hard ceiling on simultaneous live flashes, so a superstorm cannot unbound. */
+/* numeric: hard ceiling on simultaneous live flashes */
 const MAX_FLASH = 512;
 
 function ensure(W) {

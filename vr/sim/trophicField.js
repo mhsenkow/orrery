@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Per-cell trophic fields — producers, grazers, hunters, detritus.
  *  Planet-wide `W.trophic.herb = nppMean * 0.1` treated rainforest and ice
  *  as the same load. These arrays are the local pyramid.

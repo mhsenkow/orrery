@@ -1,3 +1,4 @@
+// @provenance look
 /** Chemical, biological, radiological agents (dark-400 L §221–240). */
 
 import { NC, NBR } from '../sphere.js';

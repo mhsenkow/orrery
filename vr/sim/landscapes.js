@@ -1,3 +1,4 @@
+// @provenance look
 /** Landscape archetypes — the shape of the world you are handed.
  *
  *  `generateTectonics` builds Voronoi plates and `fitSeaLevel` then pins land

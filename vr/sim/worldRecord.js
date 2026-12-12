@@ -1,6 +1,7 @@
 /** World parameter record — measured / derived / assumed tiers.
  *  Exoparams backlog critical path: record, tier, rm, grav, escape, insol, teq,
- *  host, elements, press, gap, system, cite, contested. */
+ *  host, elements, press, gap, system, cite, contested.
+ *  @provenance tagged-module */
 
 import {
   compositionFromDensity,

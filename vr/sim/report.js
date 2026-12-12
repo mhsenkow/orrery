@@ -1,3 +1,4 @@
+// @provenance look
 /** Failure reporting — quality-400 J1/J2/J19 subset.
  *  Global handlers route here; showErr is injected from main. */
 

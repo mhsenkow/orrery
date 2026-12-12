@@ -6,7 +6,7 @@ import { clamp } from '../math.js';
 import { NC, NBR, DIR, AREA } from '../sphere.js';
 import { horizontalGeneTransfer, flagEndemics, climateRangeShift, latitudinalDiversity } from './meta.js';
 import { isModernEarth, isDeepTimeEarth } from './ruleMode.js';
-import { deriveLifeClass, unlockedClassFromPool } from './lifeclass.js';
+import { deriveLifeClass, unlockedClassFromPool, syncUnlockedClass } from './lifeclass.js';
 import { isSubmerged, isLand } from './cellSurface.js';
 import {
   blankGenome, cloneGenome, mutateGenome, expressBodyPlan, describeGenome,
@@ -671,7 +671,31 @@ export function evolveTick(W, chronLog) {
   }
 
   deriveLifeClass(W);
-  W.unlockedClass = unlockedClassFromPool(W);
+  syncUnlockedClass(W);
+}
+
+/** Deterministic deep-time evolution golden digest (Wave 4 #12). */
+export function evolutionGolden(Wref, steps = 16) {
+  if (!Wref) return null;
+  const n = Math.max(1, steps | 0);
+  for (let i = 0; i < n; i++) evolveTick(Wref, null);
+  const living = Wref.tree?.living || [];
+  let maxGrade = 0;
+  if (Wref.lifeClass) {
+    for (let c = 0; c < Wref.lifeClass.length; c++) {
+      if (Wref.lifeClass[c] > maxGrade) maxGrade = Wref.lifeClass[c];
+    }
+  }
+  const unlocked = Wref.unlockedClass || 0;
+  const hash = ((unlocked * 131) ^ (living.length * 37) ^ (maxGrade * 17) ^ ((Wref.tree?.nodes?.length || 0) * 7)) >>> 0;
+  return {
+    steps: n,
+    unlockedClass: unlocked,
+    livingLineages: living.length,
+    totalNodes: Wref.tree?.nodes?.length || 0,
+    maxGrade,
+    hash,
+  };
 }
 
 function maybeRecombine(W, rng, dt) {

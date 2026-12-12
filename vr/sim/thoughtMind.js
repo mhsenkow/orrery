@@ -1,3 +1,4 @@
+// @provenance look
 /** Optional on-device Cernunnos mind — WebLLM + SmolLM2 in the browser.
  *
  *  Two ways to get weights:
@@ -12,6 +13,7 @@
 
 import { situationCard } from './thought.js';
 import { expected } from './report.js';
+import { validateMindOutput, groundedFallback, formatMindCitation } from './mindLegible.js';
 
 /** Pref key — 'on' means user asked for the local mind. */
 export const MIND_PREF_KEY = 'orrery.thoughtMind';
@@ -349,6 +351,11 @@ export async function rewriteThought(line, view) {
     }
     if (text.length > 180) text = text.slice(0, 177) + '…';
 
+    const check = validateMindOutput(text, card);
+    if (!check.ok) {
+      return groundedFallback(line, card);
+    }
+
     return {
       kicker: line.kicker || 'Cernunnos',
       text,
@@ -356,10 +363,13 @@ export async function rewriteThought(line, view) {
       key: line.key,
       suggest,
       fromMind: true,
+      fallbackUsed: false,
+      grounding: check,
+      citation: formatMindCitation(check),
     };
   } catch (e) {
     setStatus('ready', { progress: `Mind hiccup: ${e?.message || e}` });
-    return null;
+    return groundedFallback(line, line.card || situationCard(view));
   } finally {
     state.busy = false;
     emit();

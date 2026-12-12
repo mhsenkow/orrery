@@ -465,7 +465,14 @@ export function iceTick(W) {
       const cold = temp[c] < snowline - elev * 0.15 - seasonalCold * 0.05 - coldness * 0.14;
       const canopy = W.life[c] > 0.45 ? 0.55 : W.life[c] > 0.2 ? 0.8 : 1;
       if (cold) {
-        iceLand[c] = clamp(iceLand[c] + precip[c] * 0.10 * canopy, 0, 1);
+        /* Inland cryosphere growth (NEXT.md #8): dry cold continental interiors
+           still accumulate slow hoar/firn below the snowline, condensed from local
+           atmospheric moisture so the stock+flux water ledger stays conserved. */
+        const hoar = (earth && temp[c] < snowline - 0.06)
+          ? Math.min((moist[c] || 0) * 0.25, (snowline - temp[c]) * 0.015) * canopy
+          : 0;
+        iceLand[c] = clamp(iceLand[c] + precip[c] * 0.10 * canopy + hoar, 0, 1);
+        if (hoar > 0) moist[c] = Math.max(0, (moist[c] || 0) - hoar);
       } else {
         const melt = Math.max(0.04, (temp[c] - snowline) * 0.35) * (2 - canopy) * (1 - coldness * 0.85)
           * (1 + (precip[c] || 0) * 1.6);

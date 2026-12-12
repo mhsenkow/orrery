@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Ice-shell fluid stack — lid / ocean / mantle for Europa-class worlds.
  *  Three coupled layers with lateral ocean mixing, cryovolcano plumes, and guild feed.
  *  Surface maps come from iceshell.json → shellApply.js. Fixtures of the old

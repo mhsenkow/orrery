@@ -1,3 +1,4 @@
+// @provenance look
 /** Industrial poison — smog, lead, PFAS, accidents, regulation (dark-400 M §241–260).
  *  Also nuclear fuel-cycle signatures and reactor accidents (§75–76). */
 

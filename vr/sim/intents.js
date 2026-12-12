@@ -1,3 +1,4 @@
+// @provenance look
 /** Intent dispatch — architecture-400 R42.
  *  Keyboard, pointer, touch, and XR should all call dispatchIntent.
  *  Handlers are registered by the UI layer (main / input).

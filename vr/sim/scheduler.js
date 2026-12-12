@@ -1,3 +1,4 @@
+// @provenance look
 /** Tick scheduler + timing — earth-fidelity E1, E2, E21, E22.
  *  simTick still owns call order; this module times subsystems and can skip
  *  droppable work when over budget. */
@@ -139,4 +140,74 @@ export function degradationHonoursConserved() {
     if (DEGRADATION_ORDER.includes(n)) return false;
   }
   return true;
+}
+
+/** Runtime p95 Frame & Allocation Governor (Wave 4 #14).
+ *  Zero-allocation rolling 60-frame timing window with hysteresis that steps
+ *  shedLevel up when p95 exceeds targetMs and cools down smoothly once calm. */
+const GOV_WIN = 60;
+const _govSamples = new Float64Array(GOV_WIN);
+const _govSorted = new Float64Array(GOV_WIN);
+let _govIdx = 0;
+let _govCount = 0;
+let _govShedLevel = 0;
+let _govCalmFrames = 0;
+
+export function resetGovernor() {
+  _govSamples.fill(0);
+  _govIdx = 0;
+  _govCount = 0;
+  _govShedLevel = 0;
+  _govCalmFrames = 0;
+}
+
+export function recordFrameMs(ms, targetMs = 16.7) {
+  const v = Number.isFinite(ms) ? Math.max(0, ms) : 0;
+  _govSamples[_govIdx] = v;
+  _govIdx = (_govIdx + 1) % GOV_WIN;
+  if (_govCount < GOV_WIN) _govCount++;
+
+  // Compute rolling p50 & p95 without heap allocation
+  for (let i = 0; i < _govCount; i++) _govSorted[i] = _govSamples[i];
+  const view = _govSorted.subarray(0, _govCount);
+  view.sort();
+  const p50 = view[Math.floor(0.5 * (_govCount - 1))];
+  const p95 = view[Math.floor(0.95 * (_govCount - 1))];
+
+  if (_govCount >= 8) {
+    if (p95 > targetMs * 1.15) {
+      _govShedLevel = Math.min(3, _govShedLevel + 1);
+      _govCalmFrames = 0;
+    } else if (p95 < targetMs * 0.8) {
+      _govCalmFrames++;
+      if (_govCalmFrames >= 12 && _govShedLevel > 0) {
+        _govShedLevel--;
+        _govCalmFrames = 0;
+      }
+    } else {
+      _govCalmFrames = 0;
+    }
+  }
+  return { p50: +p50.toFixed(2), p95: +p95.toFixed(2), shedLevel: _govShedLevel, samples: _govCount };
+}
+
+/** Whether subsystem should be shed at the current governor level (0..3). */
+export function shouldDropAtLevel(name, level = _govShedLevel) {
+  if (NON_DROPPABLE_SET.has(name) || level <= 0) return false;
+  const idx = DEGRADATION_INDEX.get(name);
+  if (idx == null) return false;
+  const n = DEGRADATION_ORDER.length;
+  const cutoff = level === 1 ? n - 3 : level === 2 ? n - 6 : n - 9;
+  return idx >= Math.max(0, cutoff);
+}
+
+export function frameGovernorState() {
+  let p95 = 0;
+  if (_govCount > 0) {
+    for (let i = 0; i < _govCount; i++) _govSorted[i] = _govSamples[i];
+    const view = _govSorted.subarray(0, _govCount);
+    view.sort();
+    p95 = view[Math.floor(0.95 * (_govCount - 1))];
+  }
+  return { p95: +p95.toFixed(2), shedLevel: _govShedLevel, samples: _govCount };
 }

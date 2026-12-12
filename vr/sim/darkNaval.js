@@ -1,3 +1,4 @@
+// @provenance look
 /** Naval units — ocean-only ships, SLBM reveal, mines, sea lanes (dark-400 H §141–160). */
 
 import { NC, NBR, DIR } from '../sphere.js';

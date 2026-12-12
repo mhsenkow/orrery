@@ -1,3 +1,4 @@
+// @provenance look
 /** Landform grammar: which processes run, which forms are possible, what a cell is.
  *
  *  Authored in vr/data/worlds/processes.json + landforms.json, compiled to

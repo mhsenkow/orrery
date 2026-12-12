@@ -1,3 +1,4 @@
+// @provenance look
 /** Drones — loiter, recon, strike with civilian casualty rolls (dark-400 G §121–140). */
 
 import { NC, NBR, DIR } from '../sphere.js';

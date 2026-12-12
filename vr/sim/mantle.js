@@ -1,4 +1,5 @@
-/** Mantle convection under the plates. Currents backlog `mantleflow`. */
+/** Mantle convection under the plates. Currents backlog `mantleflow`.
+ *  @provenance tagged-module */
 
 import { NC, DIR, LON, dirToCell } from '../sphere.js';
 import { clamp, mulberry32 } from '../math.js';

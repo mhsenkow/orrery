@@ -46,7 +46,7 @@ import { createCarbonState, carbonTick } from './sim/carbon.js';
 import { initRedox, redoxTick, seedModernGuilds, initSpeciesFields } from './sim/redox.js';
 export { UNIT_MAP };
 import { initEvolution, evolveTick, forkWorldSeed, treeSummary, packTree, unpackTree, seedHoloceneTree } from './sim/evolve.js';
-import { deriveLifeClass, unlockedClassFromPool } from './sim/lifeclass.js';
+import { deriveLifeClass, unlockedClassFromPool, syncUnlockedClass, resetUnlockedClass, setCellLifeClass } from './sim/lifeclass.js';
 import { ecologyTick } from './sim/ecology.js';
 import { extinctionTick } from './sim/extinction.js';
 import { alienTick } from './sim/alien.js';
@@ -57,6 +57,7 @@ import {
 import { initGod, godTick } from './sim/god/index.js';
 import { attachWorldRng } from './sim/rng.js';
 import { assertBudgets } from './sim/assert.js';
+import { resetFlux, flushAllFlux } from './sim/flux.js';
 import { initOcean, oceanTick } from './sim/ocean.js';
 import { geostrophicWind, windSpeedAt } from './sim/wind.js';
 import { frontsTick } from './sim/fronts.js';
@@ -350,6 +351,7 @@ export function generate(seed, ruleIn) {
   W._sculpted = false;
   W.rule = rule;
   reallocateWorldFields(W);
+  resetFlux(NC);
   attachRng(seed);
   W.chron = createChronicle();
   W._waterMass0 = null;
@@ -371,7 +373,7 @@ export function generate(seed, ruleIn) {
   W._hypsoQ = null;
   W._hypsoStamp = null;
   W._oxEvent = false;
-  W.unlockedClass = 0;
+  resetUnlockedClass(W, 0);
   W.state = 'stable';
   W.techno = null;
   W._epoch = null;
@@ -526,7 +528,7 @@ export function generate(seed, ruleIn) {
       plastid: true, sex: true, multicellular: true, biomineral: true,
       landPlants: true, endothermy: true,
     });
-    W.unlockedClass = 6;
+    syncUnlockedClass(W, 6);
     W.fe2Ocean = 0.001;
   } else if (isDeepTimeEarth(rule)) {
     W.fe2Ocean = 0.45;
@@ -848,7 +850,7 @@ export function generate(seed, ruleIn) {
     seedModernGuilds(W);
     initSpeciesFields(W);
     seedHoloceneTree(W);
-    W.unlockedClass = unlockedClassFromPool(W);
+    syncUnlockedClass(W);
     deriveLifeClass(W);
   } else if (!rule.airless && !rule.sterile && !W.noSurface) {
     // Sparse nuclei — or wait for abiogenesis in deep time.
@@ -861,7 +863,7 @@ export function generate(seed, ruleIn) {
         if (W.temp[c] < 0.28 || W.temp[c] > 0.88) continue;
         if (rng() < 0.04) {
           W.life[c] = 0.9 + rng() * 0.1;
-          W.lifeClass[c] = 0;
+          setCellLifeClass(W, c, 0);
           W.moist[c] = Math.max(W.moist[c], 0.5);
         }
       }
@@ -1147,6 +1149,7 @@ export function simTick(silent = false) {
     W.lifeStepsLast = lifeSteps;
   }
   absorbSimDelta(W);
+  flushAllFlux(W);
 
   /* Conservation check every 32 ticks. This was `(W.year | 0) % 32`, and
      `W.year` is an absolute age up to 4.567e9 — past int32, so `| 0` wrapped it,
@@ -1438,8 +1441,23 @@ export function downloadSave() {
   a.click();
 }
 
+const MAX_SAVE_BYTES = 25 * 1024 * 1024;
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function copySafeFinite(target, src) {
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return;
+  for (const [k, v] of Object.entries(src)) {
+    if (UNSAFE_KEYS.has(k)) continue;
+    if (typeof v === 'number' && !Number.isFinite(v)) continue;
+    target[k] = v;
+  }
+}
+
 /** Replay from seed + rule (+ optional deepTime). Heightfield restored when present. */
 export function loadRunMeta(json) {
+  if (typeof json === 'string' && json.length > MAX_SAVE_BYTES) {
+    throw new Error(`Corrupt save — payload exceeds ${MAX_SAVE_BYTES} bytes. World untouched.`);
+  }
   let data;
   try {
     data = typeof json === 'string' ? JSON.parse(json) : json;
@@ -1447,23 +1465,34 @@ export function loadRunMeta(json) {
     // I22 — corrupt / truncated payload must not touch world state.
     throw new Error(`Corrupt save — could not parse JSON (${e?.message || e}). World untouched.`);
   }
-  if (!data || typeof data !== 'object') {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new Error('Corrupt save — expected a JSON object. World untouched.');
   }
   const ver = data.version ?? 0;
   // D21/D22 — read version; never half-load unknown futures.
+  if (typeof ver !== 'number' || !Number.isFinite(ver) || ver < 0 || (ver | 0) !== ver) {
+    throw new Error(`Corrupt save — invalid version (${ver}). World untouched.`);
+  }
   if (ver > 11) {
     throw new Error(`Save version ${ver} is newer than this build (supports ≤11). Update ORRERY or export a fresh save.`);
   }
   if (ver > 0 && ver < 7) {
     throw new Error(`Save version ${ver} is too old to migrate automatically. Re-generate from seed ${data.seed}.`);
   }
-  if (data.n != null && data.n !== SIM_N) {
+  if (data.n != null && (typeof data.n !== 'number' || !Number.isFinite(data.n) || data.n !== SIM_N)) {
     // I8 / D25 — never half-load at the wrong resolution.
     throw new Error(
       `Save N=${data.n} does not match live N=${SIM_N}. ` +
         `Change resolution to ${data.n} first — will not load a mismatched grid.`,
     );
+  }
+  for (const numKey of ['seaLevel', 'ageYr', 'livedRate', 'livedDayRate']) {
+    if (data[numKey] != null && (typeof data[numKey] !== 'number' || !Number.isFinite(data[numKey]))) {
+      throw new Error(`Corrupt save — non-finite ${numKey}. World untouched.`);
+    }
+  }
+  if (data.gases != null && (typeof data.gases !== 'object' || Array.isArray(data.gases))) {
+    throw new Error('Corrupt save — gases must be an object. World untouched.');
   }
   if (data.unitsHash && data.unitsHash !== unitsSchemaHash()) {
     console.warn(`[orrery] units schema mismatch: save ${data.unitsHash} vs live ${unitsSchemaHash()}`);
@@ -1472,9 +1501,10 @@ export function loadRunMeta(json) {
     console.warn(`[orrery] fields schema mismatch: save ${data.fieldsHash} vs live ${fieldsSchemaHash()}`);
   }
   const base = RULESETS.find((r) => r.id === data.ruleId) || RULESETS[0];
-  const landscape = data.landscape || 'auto';
+  const landscape = typeof data.landscape === 'string' ? data.landscape : 'auto';
   const rule = { ...base, deepTime: !!data.deepTime, landscape };
-  const seed = (data.landSeed ?? data.seed) || 0;
+  const rawSeed = data.landSeed ?? data.seed;
+  const seed = (typeof rawSeed === 'number' && Number.isFinite(rawSeed)) ? (rawSeed >>> 0) : 0;
   generate(seed, rule);
   if (data.layers && data.n === SIM_N) {
     unpackLayerStack(W, data.layers);
@@ -1496,29 +1526,29 @@ export function loadRunMeta(json) {
   if (data.stack && data.n === SIM_N) {
     unpackStack(W, data.stack);
   }
-  if (data.worldName) W.worldName = data.worldName;
-  W.landSeed = (data.landSeed ?? data.seed) || 0;
+  if (typeof data.worldName === 'string') W.worldName = data.worldName;
+  W.landSeed = seed;
   W._landscape = landscape;
-  if (data.tree) W.tree = unpackTree(data.tree);
-  if (data.planetBiochem) W.planetBiochem = data.planetBiochem;
-  if (data.originCell != null) W.originCell = data.originCell;
-  if (data.originDifficulty != null) W.originDifficulty = data.originDifficulty;
+  if (data.tree && typeof data.tree === 'object' && !Array.isArray(data.tree)) W.tree = unpackTree(data.tree);
+  if (data.planetBiochem && typeof data.planetBiochem === 'object') W.planetBiochem = data.planetBiochem;
+  if (typeof data.originCell === 'number' && Number.isFinite(data.originCell)) W.originCell = data.originCell;
+  if (typeof data.originDifficulty === 'number' && Number.isFinite(data.originDifficulty)) W.originDifficulty = data.originDifficulty;
   if (data.ageYr != null) {
     W.ageYr = data.ageYr;
     W.year = data.ageYr;
   }
-  if (data.gases) Object.assign(W.gases, data.gases);
-  if (data.rngState != null) W.rngState = data.rngState;
-  if (data.buildB64 && data.n === SIM_N) unpackFloatField(data.buildB64, W.build);
+  if (data.gases) copySafeFinite(W.gases, data.gases);
+  if (typeof data.rngState === 'number' && Number.isFinite(data.rngState)) W.rngState = data.rngState;
+  if (typeof data.buildB64 === 'string' && data.n === SIM_N) unpackFloatField(data.buildB64, W.build);
   /* v10 and older have no drought block; `resetWeather` has already zeroed it,
      which is the right migration — an unrecorded drought never happened. */
-  if (data.droughtB64 && data.n === SIM_N && W.drought) {
+  if (typeof data.droughtB64 === 'string' && data.n === SIM_N && W.drought) {
     unpackFloatField(data.droughtB64, W.drought);
   }
-  if (data.cities) W.cities = data.cities.map((c) => ({ ...c }));
-  if (data.civPop != null) W.civPop = data.civPop;
-  if (data.builtFrac != null) W.builtFrac = data.builtFrac;
-  if (data.meanBuild != null) W.meanBuild = data.meanBuild;
+  if (Array.isArray(data.cities)) W.cities = data.cities.filter((c) => c && typeof c === 'object').map((c) => ({ ...c }));
+  if (typeof data.civPop === 'number' && Number.isFinite(data.civPop)) W.civPop = data.civPop;
+  if (typeof data.builtFrac === 'number' && Number.isFinite(data.builtFrac)) W.builtFrac = data.builtFrac;
+  if (typeof data.meanBuild === 'number' && Number.isFinite(data.meanBuild)) W.meanBuild = data.meanBuild;
   if (data.entities?.list?.length) restoreEntities(data.entities);
   if (data.polities) unpackPolities(W, data.polities);
   if (data.playerPolity != null) W.playerPolity = data.playerPolity;
@@ -1527,15 +1557,15 @@ export function loadRunMeta(json) {
   if (data.exchangesLaunched != null) W.exchangesLaunched = data.exchangesLaunched;
   if (data.exchangesRetaliated != null) W.exchangesRetaliated = data.exchangesRetaliated;
   if (data.exchangesDeclined != null) W.exchangesDeclined = data.exchangesDeclined;
-  if (data.darkToll) W.darkToll = { ...data.darkToll };
-  if (data.warCrimes) W.warCrimes = data.warCrimes.map((x) => ({ ...x }));
-  if (data.attribution) W.attribution = { ...data.attribution };
-  if (data.flights?.length) {
-    W.flight = data.flights.map((f) => ({ ...f, dead: false, path: f.path ? [...f.path] : [] }));
+  if (data.darkToll && typeof data.darkToll === 'object') W.darkToll = { ...data.darkToll };
+  if (Array.isArray(data.warCrimes)) W.warCrimes = data.warCrimes.filter((x) => x && typeof x === 'object').map((x) => ({ ...x }));
+  if (data.attribution && typeof data.attribution === 'object') W.attribution = { ...data.attribution };
+  if (Array.isArray(data.flights) && data.flights.length) {
+    W.flight = data.flights.map((f) => ({ ...f, dead: false, path: Array.isArray(f.path) ? [...f.path] : [] }));
     W.inFlight = W.flight.length;
   }
-  if (data.mushrooms) W.mushrooms = data.mushrooms.map((m) => ({ ...m }));
-  if (data.arsenals?.length && W.polities?.length) {
+  if (Array.isArray(data.mushrooms)) W.mushrooms = data.mushrooms.map((m) => ({ ...m }));
+  if (Array.isArray(data.arsenals) && data.arsenals.length && W.polities?.length) {
     for (const a of data.arsenals) {
       const p = W._polityIndex?.get(a.id);
       if (p) {
@@ -1545,9 +1575,9 @@ export function loadRunMeta(json) {
       }
     }
   }
-  if (data.dark) {
+  if (data.dark && typeof data.dark === 'object' && !Array.isArray(data.dark)) {
     W.dark = W.dark || {};
-    Object.assign(W.dark, data.dark);
+    copySafeFinite(W.dark, data.dark);
   }
   if (data.clockFace) setClockFace(W, data.clockFace, { force: true });
   if (data.livedRate != null) W.livedRate = data.livedRate;

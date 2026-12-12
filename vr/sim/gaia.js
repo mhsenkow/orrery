@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Gaia: weathering thermostat, tipping elements, regulation metrics.
  *  Items 105–106 (via carbon), 113–122. */
 

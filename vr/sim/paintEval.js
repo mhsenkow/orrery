@@ -1,3 +1,4 @@
+// @provenance look
 /** Evaluate authored PAINT data. A ramp with conditions, not a lambda per world.
  *
  *  Tables are compiled from vr/data/worlds/paint.json. Envelope banding is the

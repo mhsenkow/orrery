@@ -1,3 +1,4 @@
+// @provenance look
 import { expected } from './report.js';
 /** One-screen model limits for Lab (A88 / NEXT).
  *  Loads generated provenance + static honesty lines. */

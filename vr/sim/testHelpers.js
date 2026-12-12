@@ -1,3 +1,4 @@
+// @provenance look
 /** Shared test helpers — quality-400 F19 / F25. */
 
 import { W, generate, RULESETS } from '../world.js';

@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Redox-tower biosphere — metabolic guilds before morphology.
  *  Guild rows carry `tag` (A12). Relaxation dials are fitted in RELAX / MAINT_SCALE.
  */

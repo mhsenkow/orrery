@@ -1,3 +1,4 @@
+// @provenance look
 /** Diegetic instruments — core sampler, curves, redox gauge, paper export.
  *  Backlog items 181–192 (partial UI + data). */
 

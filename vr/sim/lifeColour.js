@@ -1,3 +1,4 @@
+// @provenance look
 /** Shared lifeform colour language — guilds, classes, pigments.
  *  One palette for local map, globe canopy, and entity tints. */
 

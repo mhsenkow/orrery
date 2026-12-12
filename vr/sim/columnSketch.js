@@ -1,3 +1,4 @@
+// @provenance look
 /** Column sketch: ice VI floor and methane clathrate.
  *
  *  Ice-shell moons below 0.8 R⊕ keep a rock floor — Europa's ocean sits

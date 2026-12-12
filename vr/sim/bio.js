@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Biosphere tick — redox-aware growth, NPP carrying capacity, Daisyworld.
  *  Legacy LIFE_CLASSES kept for agents/sprites; chemistry lives in redox.js. */
 
@@ -5,6 +6,7 @@ import { clamp } from '../math.js';
 import { NC, NBR, DIR, AREA } from '../sphere.js';
 import { carryingCapacityNPP } from './ecology.js';
 import { daisyNSpeciesTick } from './alien.js';
+import { setCellLifeClass } from './lifeclass.js';
 import { updateLifeFront, disperseLife } from './lifeFront.js';
 import { rngOf } from './rng.js';
 import { isModernEarth } from './ruleMode.js';
@@ -306,7 +308,7 @@ export function seedLife(W, cell, classIndex) {
     if (d > thresh) {
       const f = (d - thresh) / (1 - thresh + 1e-6);
       W.life[c] = Math.max(W.life[c], 0.7 + f * 0.3);
-      W.lifeClass[c] = cls; // derived-field override: recomputed next evolveTick
+      setCellLifeClass(W, c, cls); // single-writer override until next evolveTick
       if (W.h[c] >= W.seaLevel) {
         W.moist[c] = Math.max(W.moist[c], 0.45 + f * 0.35);
         W.ice[c] *= 0.35;

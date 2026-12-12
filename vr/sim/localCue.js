@@ -1,3 +1,4 @@
+// @provenance look
 /** Cheap local-map payoff — motion orbit already promised (NEXT).
  *  Pulse + sprite motion land in `localview.js` when `cueKind` is set. */
 

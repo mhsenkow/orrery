@@ -1,3 +1,4 @@
+// @provenance look
 /** Presentation clock, day phase, and a shared description of a cell.
  *  Living backlog: preclock, dielfield, tileframe. Simulation-free —
  *  nothing here writes world fields, so the golden run is untouched. */

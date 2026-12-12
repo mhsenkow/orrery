@@ -1,3 +1,4 @@
+// @provenance look
 /** Earth-observation stills to sit next to the render.
  *  NASA Visible Earth / DSCOVR EPIC imagery is public domain. The gap between
  *  the photograph and the disc is the realism backlog — this is the instrument

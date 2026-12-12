@@ -1,5 +1,6 @@
 /** Origin as a rate, not a coin flip. Prebiotic inventory, vents as objects.
- *  Life backlog: originrate, protocell, originsite, ventfield, Eigen, RNA duration. */
+ *  Life backlog: originrate, protocell, originsite, ventfield, Eigen, RNA duration.
+ *  @provenance tagged-module */
 
 import { clamp } from '../math.js';
 import { NC, AREA } from '../sphere.js';
@@ -10,9 +11,9 @@ import { BIOCHEM } from './lifeGrammar.js';
 
 const SOLVENT_BY_ID = Object.fromEntries((BIOCHEM.solvents || []).map((s) => [s.id, s]));
 
-/** ~10 kb is the unproofread RNA ceiling (Eigen). provenance: measured */
+/* measured: ~10 kb unproofread RNA ceiling (Eigen 1971) */
 export const EIGEN_GENOME_KB = 10;
-/** Per-base error without proofreading. provenance: measured-order */
+/* fitted: per-base error rate without proofreading */
 export const RNA_MU = 0.05;
 
 export function eigenCoherent(mu = RNA_MU, lengthKb = EIGEN_GENOME_KB) {

@@ -4,7 +4,8 @@
  *  49 bytes a cell — 2.58 MB at N=96 — which is the budget this file is written to.
  *  Index 0 is the surface. The column recipe stamps the initial condition;
  *  erode / deposit / weather / compact / melt / intrude then change it.
- *  W.substrate is derived from layer zero after every write. */
+ *  W.substrate is derived from layer zero after every write.
+ *  @provenance tagged-module */
 
 import { NC } from '../sphere.js';
 import { SUBSTRATES, SUB_INDEX, EARTH_ROCK_COUNT } from './substrates.js';
@@ -14,14 +15,20 @@ const LAYER_INDEX = Object.freeze(Object.fromEntries(
   COLUMN_LAYERS.map((L, i) => [L.id, i]),
 ));
 
+/* numeric: fixed 8-strata per-cell column depth */
 export const STACK_DEPTH = 8;
+/* numeric: sentinel empty stratum byte */
 export const STACK_EMPTY = 255;
 /** One material byte + one float32 metres, times depth, plus a count byte. */
 export const STACK_BYTES_PER_CELL = STACK_DEPTH * 6 + 1;
+/* numeric: N=96 cube-sphere total memory budget in bytes */
 export const STACK_BUDGET_N96 = 96 * 96 * 6 * STACK_BYTES_PER_CELL;
 
+/* fitted: 10 km elevation scale mapping normalised height to column metres */
 const HEIGHT_M = 10000;
+/* numeric: single-step erosion/deposition thickness cap (m) */
 const MAX_MOVE_M = 80;
+/* numeric: minimum retained stratum thickness (m) */
 const MIN_M = 0.002;
 
 function finite(x) { return typeof x === 'number' && Number.isFinite(x); }

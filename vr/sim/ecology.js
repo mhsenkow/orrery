@@ -1,5 +1,6 @@
 /** Ecology & biogeography — NPP, trophic structure, Whittaker biomes.
- *  Backlog items 59–85. */
+ *  Backlog items 59–85.
+ *  @provenance tagged-module */
 
 import { clamp } from '../math.js';
 import { divEN } from './swe.js';

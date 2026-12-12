@@ -1,3 +1,4 @@
+// @provenance look
 /** HUD refresh cadences — quality-400 L17.
  *  updateHUD consults this table so panel refresh rates are declared, not magic. */
 

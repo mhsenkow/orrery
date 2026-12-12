@@ -1,3 +1,4 @@
+// @provenance look
 /** Time panel — single UI model for era (when) vs rate (speed).
  *  Era is an epoch spec (clock + gases + ice + landscape). Rate is years per tick. */
 

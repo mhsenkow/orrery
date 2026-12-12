@@ -1,3 +1,4 @@
+// @provenance look
 /** Seven axes that say what a world is, computed from a ruleset / WorldRecord.
  *  Leaf: reads rule fields and optional `rule.worldRecord`. No sim imports.
  *

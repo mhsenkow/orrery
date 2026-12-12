@@ -29,7 +29,7 @@
  *  GATE31: scar and coldPool are ephemeral (saved: false); no save-version bump
  *  needed. drought is saved (v11); convRain is ephemeral.
  *
- *  @provenance fitted
+ *  @provenance tagged-module
  */
 
 import { NC, DIR, AREA, NBR, cellSizeKm } from '../sphere.js';

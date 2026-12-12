@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /** Holistic smoke — panels, overlays, interiors, catalogue wiring.
  *  No WebGL; imports pure modules + chrome HTML shape checks. */
 

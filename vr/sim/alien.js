@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Non-Earth biospheres — photon gates, chemo, exotic solvents.
  *  Backlog items 123–137. */
 

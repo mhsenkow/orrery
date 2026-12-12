@@ -1,3 +1,4 @@
+// @provenance look
 /** Procedural creature silhouette from an expressed body plan.
  *  Sixteen hand-authored sprites remain as a fallback; this is what a genome draws. */
 

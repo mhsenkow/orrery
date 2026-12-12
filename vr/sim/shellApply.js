@@ -1,3 +1,4 @@
+// @provenance look
 /** Apply authored ice-shell ops from iceshell.json onto lid / ocean / mantle / vent / h.
  *
  *  Ops are fill / add / set / clamp / noise / moist / age. Masks are landform

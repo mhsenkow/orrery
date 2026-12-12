@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Technosphere — watts, waste heat, land use, fossil emissions.
  *  Data lives in vr/data/techno/sources.json. Holocene Earth is a readout
  *  (20 TW, ~0.01% of absorbed sunlight) so the golden gases do not drift. */

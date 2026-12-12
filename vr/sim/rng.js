@@ -1,3 +1,4 @@
+// @provenance look
 /** Seeded RNG streams — one world seed, forked per subsystem.
  *  Next backlog items 57–58. No Math.random in the sim path. */
 

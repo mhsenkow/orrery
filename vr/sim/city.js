@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Settlements as entities — not only a build scalar.
  *  Next backlog city capability foundation. */
 

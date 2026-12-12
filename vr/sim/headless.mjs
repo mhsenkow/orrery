@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /** Headless runner — arbitrary ruleset, duration, structured output.
  *  Next backlog items 59, 66. */
 

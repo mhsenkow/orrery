@@ -1,3 +1,4 @@
+// @provenance look
 /** Single source for simulation mode — avoids earthLike / deepTime / catalogue fighting. */
 
 /** Deep clone a ruleset for one generate() — never mutate RULESETS literals. */

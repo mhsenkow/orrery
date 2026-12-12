@@ -1,10 +1,13 @@
-/** Post-process Earth hypsometry — continental structure, shelves, ranges, abyss. */
+/** Post-process Earth hypsometry — continental structure, shelves, ranges, abyss.
+ *  @provenance tagged-module */
 
 import { clamp, lerp, fbm, ridged } from '../math.js';
 import { NC, NBR, DIR } from '../sphere.js';
 import { naturalizeHypsometry } from './terrainShape.js';
 
+/* numeric: convergent plate boundary enum tag */
 const CONV = 1;
+/* numeric: divergent plate boundary enum tag */
 const DIV = 0;
 
 /** Shape elevation after plate isostasy so coastlines and relief read like Earth. */

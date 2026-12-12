@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /** Origin sketch — digest is seed-stable and biases the sphere. */
 
 import { setResolution, NC } from '../sphere.js';

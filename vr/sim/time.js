@@ -1,9 +1,10 @@
 /** Geologic clock — CAI-anchored deep time, adaptive ticks, ICS chart, faint Sun.
- *  Backlog items 1–12 (clock, logtime, chart, faint, Hadean, day length, moments). */
+ *  Backlog items 1–12 (clock, logtime, chart, faint, Hadean, day length, moments).
+ *  @provenance tagged-module */
 
 import { clamp, lerp } from '../math.js';
 
-/** Calcium–aluminium-rich inclusion age of the Solar System (years). */
+/* measured: 4.567e9 yr — CAI age of Solar System (Bouvier & Wadhwa 2010) */
 export const CAI_AGE_YR = 4.567e9;
 export const PRESENT_YR = CAI_AGE_YR;
 

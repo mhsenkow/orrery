@@ -6,13 +6,16 @@
  *  put the photons there, not because a ruleset said "alien".
  *
  *  Units: wavelength nm, energy eV, temperature K, aperture m, angles rad.
+ *  @provenance tagged-module
  */
 
 import { BANDS, BAND_BY_ID, SENSE_CONST } from './lifeGrammar.js';
 import { clamp } from '../math.js';
 
-const HC_eV_nm = 1239.841984;      // h·c in eV·nm
-const WIEN_nm_K = 2.897771955e6;   // Wien displacement, nm·K
+/* measured: CODATA 2018 h·c in eV·nm */
+const HC_eV_nm = 1239.841984;
+/* measured: CODATA 2018 Wien displacement constant in nm·K */
+const WIEN_nm_K = 2.897771955e6;
 
 /** Photon energy of a wavelength, in electron-volts. */
 export function photonEnergy(lamNm) {

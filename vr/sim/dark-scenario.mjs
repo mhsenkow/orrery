@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /**
  * Scripted dark exchange — fixed seed, fixed launch, same outcome every run (§382).
  *

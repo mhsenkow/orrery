@@ -1,3 +1,4 @@
+// @provenance look
 /** Dialog focus helpers — quality-400 M14. */
 
 export const FOCUSABLE_SEL =

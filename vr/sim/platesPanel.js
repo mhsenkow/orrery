@@ -1,3 +1,4 @@
+// @provenance look
 /** Rock suite — plates, boundaries, hotspots, crust age.
  *  Makes the existing tectonics model legible and steerable. */
 

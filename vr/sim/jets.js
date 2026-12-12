@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Zonal jets on a world with no surface. Worldspace `rhines`.
  *  Number of bands from rotation period and radius — not a stripe texture. */
 

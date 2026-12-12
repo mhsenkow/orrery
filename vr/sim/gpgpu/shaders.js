@@ -25,6 +25,7 @@ uniform float uLapse;
 uniform float uSolar;
 uniform float uSea;
 uniform float uAirless;
+uniform float uThickAir;
 out vec4 o;
 void main(){
   vec4 c = texture(uClimate, vUV);
@@ -36,10 +37,12 @@ void main(){
   float dust = g.a;
   float alb = clamp(ice * 0.42 + clouds * uCloudAlb + dust * 0.22 + mix(0.18, 0.06, isSea), 0.0, 0.85);
   float insol = texture(uSun, vUV).r * uSolar;
+  // Venus thick-air isothermal super-rotation parity with CPU atmo.js (NEXT.md #5)
+  insol = mix(insol, 0.55 * uSolar, uThickAir);
   float above = max(0.0, h - uSea);
   // Clouds trap infrared as well as reflecting sunlight — same term as atmo.js.
   float eq = insol * (1.0 - alb) * 0.95 + uGh * 1.4 + clouds * uCloudGh - above * uLapse * 0.35 + 0.12;
-  float mass = mix(0.14, 0.035, isSea);
+  float mass = mix(0.14, 0.035, isSea) * (1.0 - uThickAir * 0.65);
   if (uAirless > 0.5) mass = 0.45;
   // 4-neighbour Laplacian via geo neighbour UVs packed in uNbr0/1 would be ideal;
   // cheap self-relax for this pass — diffusion lives in advect/diffuse.

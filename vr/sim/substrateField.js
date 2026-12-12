@@ -3,7 +3,8 @@
  *  Table is authored in vr/data/worlds/substrates.json and compiled to
  *  substrates.js. This file is the physics: Clausius–Clapeyron below the
  *  triple point, melt then boil above it, and a stamp from axes + T/P.
- *  W.rock is unchanged. Earth still maps rock → substrate 0–7. */
+ *  W.rock is unchanged. Earth still maps rock → substrate 0–7.
+ *  @provenance tagged-module */
 
 import { DIR, NC } from '../sphere.js';
 import { kelvinFromTempScalar } from './exophysics.js';
@@ -13,6 +14,7 @@ import { SUBSTRATES, SUB_BY_ID, SUB_INDEX, EARTH_ROCK_COUNT } from './substrates
 
 export { SUBSTRATES, SUB_BY_ID, SUB_INDEX, EARTH_ROCK_COUNT };
 
+/* measured: 8.314 J/(mol·K) — CODATA universal molar gas constant */
 const R = 8.314;
 
 function finite(x) { return typeof x === 'number' && Number.isFinite(x); }

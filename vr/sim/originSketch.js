@@ -1,3 +1,4 @@
+// @provenance look
 /** Origin sketch — a short formation ceremony that seeds the sphere.
  *
  *  Not a second planet sim. ~160 particles, four beats (dust → oligarch →

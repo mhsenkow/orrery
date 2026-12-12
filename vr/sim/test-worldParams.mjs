@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /** World-parameter unit tests — exoparams critical path. */
 
 import {

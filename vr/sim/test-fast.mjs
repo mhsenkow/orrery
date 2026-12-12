@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /** Fast tier — quality-400 F1/F3/F11/F21/F26/F32/F35/F37/F38.
  *  Budget: <18 s (grew with Sixth-gate asserts; still an edit loop). Fail on unhandled rejection.
  *
@@ -223,8 +224,15 @@ await section('url flags present (F37)', () => {
     'F-phone-map-toggle',
     html.includes('id="localmaptoggle"') && phoneLayout.includes('PHONE_LOCAL_PEEK'),
   );
-  ok('F-lab-diag', html.includes('id="labDiag"') && main.includes('droppedTicks'));
-  const render = readFileSync(join(__dir, '../render.js'), 'utf8');
+  const bootCtl = readFileSync(join(__dir, '../bootPanelsController.js'), 'utf8');
+  ok(
+    'F-lab-diag',
+    html.includes('id="labDiag"') &&
+      (main.includes('droppedTicks') || bootCtl.includes('droppedTicks')),
+  );
+  const render =
+    readFileSync(join(__dir, '../render.js'), 'utf8') +
+    readFileSync(join(__dir, '../glPrograms.js'), 'utf8');
   ok('F-cloud-vnoise', /densAt[\s\S]*?vnoise\(sp \* 3\.2/.test(render));
 });
 
@@ -264,7 +272,9 @@ await section('sixth gate smoke', async () => {
   ok('F-error-codes', ERROR_CODES['ORR-SAVE-001']);
   expected('ORR-TEST-001', 'expected swallow');
   const main = readFileSync(join(__dir, '../main.js'), 'utf8');
-  ok('F-pinch-m22', main.includes('pinch-and-step') || main.includes('_pinchPts'));
+  const localCtl = readFileSync(join(__dir, '../localPanelController.js'), 'utf8');
+  const pinchSrc = main + localCtl;
+  ok('F-pinch-m22', pinchSrc.includes('pinch-and-step') || pinchSrc.includes('_pinchPts'));
   ok('F-dark-lazy', main.includes('ensureDarkUi'));
   const { FIELDS } = await import('./fields.js');
   ok(
@@ -910,9 +920,9 @@ if (TIMING && times.length) {
   console.log('slowest:');
   for (const row of slow) console.log(`  ${row.ms.toFixed(1).padStart(7)}ms  ${row.name}`);
 }
-/* Local edit loop ~43s with weather wave asserts; CI ubuntu runners are ~1.5–2× slower
-   (observed ~78s). Keep headroom so Pages verify does not flap on runner noise. */
-const BUDGET_MS = process.env.CI ? 90000 : 45000;
+/* Local edit loop ~45–60s with weather wave + save fixture asserts; CI ubuntu
+   runners are ~1.5–2× slower (observed ~78s). Keep headroom against runner noise. */
+const BUDGET_MS = process.env.CI ? 90000 : 75000;
 if (elapsed > BUDGET_MS) {
   console.error(
     `fast tier exceeded ${BUDGET_MS / 1000}s budget (${(elapsed / 1000).toFixed(2)}s)` +

@@ -1,11 +1,13 @@
 /** Live geology that the stamps implied but the tick never did.
  *  Io resurfaces and builds burial mountains; Venus traps heat then overturns;
- *  Mars abrades by wind; ridges and ice vents feed hydrothermal chemistry. */
+ *  Mars abrades by wind; ridges and ice vents feed hydrothermal chemistry.
+ *  @provenance tagged-module */
 
 import { clamp } from '../math.js';
 import { NC, NBR, AREA } from '../sphere.js';
 import { isGasKind } from './planetKind.js';
 
+/* numeric: divergent plate boundary enum tag */
 const DIV = 0;
 
 export function planetGeoTick(W, log) {

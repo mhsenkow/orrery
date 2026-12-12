@@ -1,0 +1,154 @@
+{
+  "updated": "2026-12-11T23:46:27.631Z",
+  "tier": "fast",
+  "repeat": 1,
+  "ok": true,
+  "totalMs": 105193,
+  "failedSteps": 0,
+  "steps": [
+    {
+      "repeat": 1,
+      "name": "lint",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 899,
+      "checks": 0
+    },
+    {
+      "repeat": 1,
+      "name": "format:check",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 846,
+      "checks": 0
+    },
+    {
+      "repeat": 1,
+      "name": "typecheck",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 1256,
+      "checks": 0
+    },
+    {
+      "repeat": 1,
+      "name": "fields:report",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 264,
+      "checks": 0
+    },
+    {
+      "repeat": 1,
+      "name": "architecture:ratchet",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 569,
+      "checks": 0
+    },
+    {
+      "repeat": 1,
+      "name": "determinism-lint",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 96,
+      "checks": 0
+    },
+    {
+      "repeat": 1,
+      "name": "orphan-suites",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 70,
+      "checks": 0
+    },
+    {
+      "repeat": 1,
+      "name": "flux-guards",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 16058,
+      "checks": 16
+    },
+    {
+      "repeat": 1,
+      "name": "panel-contract",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 94,
+      "checks": 41
+    },
+    {
+      "repeat": 1,
+      "name": "cutaway",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 12381,
+      "checks": 9
+    },
+    {
+      "repeat": 1,
+      "name": "optics-brush",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 155,
+      "checks": 13
+    },
+    {
+      "repeat": 1,
+      "name": "descent",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 6499,
+      "checks": 11
+    },
+    {
+      "repeat": 1,
+      "name": "motion-audio",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 5591,
+      "checks": 13
+    },
+    {
+      "repeat": 1,
+      "name": "thought-clock",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 5754,
+      "checks": 17
+    },
+    {
+      "repeat": 1,
+      "name": "worker-twin",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 8409,
+      "checks": 15
+    },
+    {
+      "repeat": 1,
+      "name": "truths",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 23258,
+      "checks": 16
+    },
+    {
+      "repeat": 1,
+      "name": "postcard",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 39,
+      "checks": 27
+    },
+    {
+      "repeat": 1,
+      "name": "save-fuzzer",
+      "ok": true,
+      "exitCode": 0,
+      "ms": 22948,
+      "checks": 49
+    }
+  ]
+}

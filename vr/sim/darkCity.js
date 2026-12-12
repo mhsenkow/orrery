@@ -1,3 +1,4 @@
+// @provenance look
 /** Cities under attack — rubble, refugees, memorials, casualty conservation (dark-400 J §181–200). */
 
 import { NC, NBR } from '../sphere.js';

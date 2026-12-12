@@ -1,3 +1,4 @@
+// @provenance look
 /** Column field: a stack per cell from an authored recipe.
  *
  *  Authored in vr/data/worlds/columns.json, compiled to columnTable.js.

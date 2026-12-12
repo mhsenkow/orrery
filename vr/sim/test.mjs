@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /** Pure-function unit tests — next backlog item 62. */
 
 import { makeRng, forkRng, hashTag, attachWorldRng } from './rng.js';

@@ -1,3 +1,4 @@
+// @provenance look
 /** Advected tracers so wind and current read as motion, not a colour ramp. */
 
 import { NC, DIR, EAST, NORTH, dirToCell } from '../sphere.js';

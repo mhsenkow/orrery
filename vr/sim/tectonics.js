@@ -1,4 +1,5 @@
-/** Plate tectonics → crustal thickness → isostatic elevation. */
+/** Plate tectonics → crustal thickness → isostatic elevation.
+ *  @provenance tagged-module */
 
 import { clamp, lerp, mulberry32, fbm, ridged } from '../math.js';
 import { rngOf } from './rng.js';
@@ -12,7 +13,9 @@ import { SUB_INDEX } from './substrates.js';
 import { PROCESS_BY_ID } from './landform.js';
 
 
+/* measured: 3.3 g/cm³ — upper mantle peridotite density (PREM) */
 const MANTLE_DENS = 3.3;
+/* numeric: plate boundary enum tags */
 const DIV = 0, CONV = 1, TRANS = 2;
 
 export function isostaticElev(W, c) {

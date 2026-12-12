@@ -1,3 +1,4 @@
+// @provenance look
 /** Run endings — every world should know how to finish.
  *  Next backlog moral / ship items around finales. */
 

@@ -1,3 +1,4 @@
+// @provenance look
 /** Earth / world calibration harness — earth-fidelity B1, B86, B41.
  *  Item 197 + generalised ladder. */
 

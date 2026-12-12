@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Cover field and atmosphere-as-reservoir.
  *
  *  Frost / dust / lag / tholin sit on top of the substrate byte. Seasonal
@@ -137,10 +138,17 @@ export function reservoirTick(W) {
   const Peq = vaporPressureBar(mat, Ttrap);
   let target = 1;
   if (Peq != null && P0 > 0) {
-    target = clamp(Peq / P0, 1 - maxF, 1.08);
+    /* Ares/Mars summer column recovery (NEXT.md #7): scale maximum freeze-out by
+       the active polar cold-trap footprint so equinox/summer pressure recovers
+       cleanly toward mean while peak winter still freezes ~20–28% of the column. */
+    const seasonalFootprint = T0 > 120 ? clamp(coldN / (NC * 0.035), 0, 1) : 1;
+    const effMin = 1 - maxF * seasonalFootprint;
+    target = clamp(Peq / P0, effMin, 1.08);
+    if (T0 > 120 && coldN === 0) target = 1.0;
   }
   const prev = Number.isFinite(W._atmScale) ? W._atmScale : 1;
-  W._atmScale = prev + (target - prev) * 0.18;
+  const relax = target > prev ? 0.28 : 0.18;
+  W._atmScale = prev + (target - prev) * relax;
   const frozen = clamp(1 - W._atmScale, 0, maxF);
 
   const frost = W.frost;

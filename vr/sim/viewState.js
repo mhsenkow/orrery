@@ -1,3 +1,4 @@
+// @provenance look
 /** View / UI / run / world state bags — architecture-400 P61–P65.
  *
  *  Four kinds of state (do not dump everything onto `W`):

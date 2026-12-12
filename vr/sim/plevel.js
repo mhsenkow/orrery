@@ -1,11 +1,12 @@
 /** Pressure as the vertical coordinate on a world with no surface.
  *  Worldspace `plevel`. 1 bar is the photosphere; cloud decks sit at
- *  condensation levels; Galileo's probe is the floor. */
+ *  condensation levels; Galileo's probe is the floor.
+ *  @provenance tagged-module */
 
 import { clamp } from '../math.js';
 import { NC, DIR } from '../sphere.js';
 
-/** Fitted: Galileo at 22 bar. Not a descent through metallic hydrogen. */
+/* measured: 22 bar — Galileo atmospheric entry probe telemetry floor (Seiff et al. 1998) */
 export const PROBE_FLOOR_BAR = 22;
 
 const DECKS_H2 = Object.freeze([

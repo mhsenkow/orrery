@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** The genome: an open, serialisable description of a body, and the operators that change it.
  *
  *  A genome is plain JSON. It holds categorical axes, counted axes (integers, so a body can

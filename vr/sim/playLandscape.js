@@ -1,3 +1,4 @@
+// @provenance look
 /** Play-facing landscape defaults — separate from archetype masks so cache busts stay small. */
 
 export const EARTH_PLAY_LANDSCAPE = 'familiar';

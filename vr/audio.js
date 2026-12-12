@@ -5,11 +5,16 @@ import { W } from './world.js';
 import { BIOMES } from './sim/ecology.js';
 import { NBR } from './sphere.js';
 import { cellSun, tidePhase } from './sim/present.js';
+import { computeSoundscapeMix } from './sim/audioHealth.js';
 
 let ctx = null;
 let master = null;
 let humOsc = null;
 let humGain = null;
+let chorusOsc = null;
+let chorusGain = null;
+let stressOsc = null;
+let stressGain = null;
 let bedGain = null;
 let bedFilter = null;
 let windGain = null;
@@ -37,6 +42,8 @@ function unlockAudio() {
   if (sourcesRunning) return;
   try {
     humOsc?.start();
+    chorusOsc?.start();
+    stressOsc?.start();
     bedNoise?.start();
     sourcesRunning = true;
   } catch {
@@ -86,6 +93,26 @@ export function audioInit() {
     humGain.gain.value = 0.04;
     humOsc.connect(humGain);
     humGain.connect(master);
+
+    chorusOsc = ctx.createOscillator();
+    chorusGain = ctx.createGain();
+    chorusOsc.type = 'triangle';
+    chorusOsc.frequency.value = 165;
+    chorusGain.gain.value = 0;
+    chorusOsc.connect(chorusGain);
+    chorusGain.connect(master);
+
+    stressOsc = ctx.createOscillator();
+    stressGain = ctx.createGain();
+    stressOsc.type = 'sawtooth';
+    stressOsc.frequency.value = 38;
+    const stressLP = ctx.createBiquadFilter();
+    stressLP.type = 'lowpass';
+    stressLP.frequency.value = 140;
+    stressGain.gain.value = 0;
+    stressOsc.connect(stressLP);
+    stressLP.connect(stressGain);
+    stressGain.connect(master);
 
     bedGain = ctx.createGain();
     bedGain.gain.value = 0.0;
@@ -165,54 +192,18 @@ export function audioUpdate(focusCell = -1) {
     return;
   }
 
-  const airless = !!W.rule?.airless;
-  const snowball = W.state === 'snowball' || (W.iceFrac || 0) > 0.7;
-  const silence = airless ? 0.02 : snowball ? 0.35 : 1;
-  const night = focusCell >= 0 ? Math.max(0, -cellSun(focusCell)) : 0;
-  const nightK = 1 - night * 0.55;
-
-  const biome = (focusCell >= 0 && W.biome) ? BIOMES[W.biome[focusCell]] : null;
-  let bedMul = 1, windMul = 1, oceanMul = 1, bedHz = null;
-  if (biome === 'tropRainforest' || biome === 'tempRainforest') { bedMul = 1.55; bedHz = 1800; }
-  else if (biome === 'desert' || biome === 'savanna') { bedMul = 0.55; windMul = 1.6; bedHz = 900; }
-  else if (biome === 'tundra' || biome === 'ice' || biome === 'boreal') { bedMul = 0.45; bedHz = 420; }
-  else if (biome === 'reef' || biome === 'upwelling' || biome === 'gyre') { oceanMul = 1.7; bedMul = 0.7; }
-  else if (biome === 'vent' || biome === 'deep') { bedMul = 0.35; bedHz = 280; }
-
-  let coastK = 0;
-  if (focusCell >= 0) {
-    if (W.h[focusCell] < W.seaLevel) coastK = 1;
-    else {
-      for (let k = 0; k < 4; k++) {
-        const n = NBR[focusCell * 4 + k];
-        if (n >= 0 && W.h[n] < W.seaLevel) { coastK = 1; break; }
-      }
-    }
+  const mix = computeSoundscapeMix(W, focusCell);
+  humOsc.frequency.setTargetAtTime(mix.humHz, ctx.currentTime, 0.5);
+  humGain.gain.setTargetAtTime(mix.humGain, ctx.currentTime, 0.5);
+  if (chorusOsc && chorusGain) {
+    chorusOsc.frequency.setTargetAtTime(mix.chorusHz, ctx.currentTime, 0.7);
+    chorusGain.gain.setTargetAtTime(mix.chorusGain, ctx.currentTime, 0.7);
   }
-  const sun = focusCell >= 0 ? cellSun(focusCell) : 0;
-  const dawn = Math.max(0, 1 - Math.abs(sun - 0.08) * 6);
-  const tide = tidePhase(focusCell >= 0 ? focusCell : 0);
-
-  const h = W.health ?? 0.5;
-  humOsc.frequency.setTargetAtTime(40 + h * 40 + W.meanTemp * 20, ctx.currentTime, 0.5);
-  humGain.gain.setTargetAtTime((0.02 + h * 0.06) * silence * nightK, ctx.currentTime, 0.5);
-
-  const bed = (0.02 + W.meanLife * 0.1 + (W.gases?.dust || 0) * 0.05)
-    * silence * bedMul * nightK * (1 + dawn * 0.55);
-  bedGain.gain.setTargetAtTime(bed, ctx.currentTime, 0.8);
-  if (bedFilter && bedHz) bedFilter.frequency.setTargetAtTime(bedHz, ctx.currentTime, 1.2);
-
-  const wind = Math.min(0.14, 0.02 + (W.meanWind || W.gases?.dust || 0) * 0.15) * silence * windMul;
-  windGain.gain.setTargetAtTime(wind, ctx.currentTime, 0.6);
-
-  const river = Math.min(0.06, Math.log1p(W.flow?.[focusCell] || 0) * 0.018);
-  const seaState = focusCell >= 0 ? (W.waveHt?.[focusCell] || 0) : 0;
-  const ocean = Math.min(0.18, (
-    (1 - (W.landFrac || 0.3)) * 0.06
-    + coastK * (0.035 + tide * 0.05 + seaState * 0.08)
-    + river
-  ) * (1 - (W.iceFrac || 0) * 0.7)) * silence * oceanMul;
-  oceanGain.gain.setTargetAtTime(ocean, ctx.currentTime, 0.8);
+  if (stressGain) stressGain.gain.setTargetAtTime(mix.stressGain, ctx.currentTime, 0.8);
+  bedGain.gain.setTargetAtTime(mix.bedGain, ctx.currentTime, 0.8);
+  if (bedFilter && mix.bedHz) bedFilter.frequency.setTargetAtTime(mix.bedHz, ctx.currentTime, 1.2);
+  windGain.gain.setTargetAtTime(mix.windGain, ctx.currentTime, 0.6);
+  oceanGain.gain.setTargetAtTime(mix.oceanGain, ctx.currentTime, 0.8);
 
   playEraDrone(W.ageYr ?? W.year);
 }

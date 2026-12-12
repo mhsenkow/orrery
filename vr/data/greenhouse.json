@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "tag": "measured",
+  "citation": "IPCC AR6 WG1 Ch.7 / Myhre et al. 1998 / Kopparapu et al. 2013",
+  "gases": {
+    "CO2": { "refPpm": 280, "alphaWm2": 5.35, "tag": "measured", "note": "Logarithmic forcing ΔF = 5.35 ln(C/C0) W/m²" },
+    "H2O": { "feedbackWm2K": 1.8, "tag": "measured", "note": "Clausius-Clapeyron water vapour feedback" },
+    "CH4": { "refPpb": 722, "coeff": 0.036, "tag": "measured", "note": "Square-root band forcing with N2O overlap" },
+    "O3": { "stratWm2": 0.35, "tag": "measured", "note": "Tropospheric/stratospheric ozone radiative contribution" },
+    "SO2": { "aerosolCoolWm2": -0.45, "tag": "fitted", "note": "Stratospheric sulfate scattering cooling" }
+  },
+  "solarConstantWm2": 1361.0,
+  "stefanBoltzmann": 5.670374419e-8
+}

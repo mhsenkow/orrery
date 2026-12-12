@@ -1,3 +1,4 @@
+// @provenance look
 /** Marching squares on the cube-sphere height field.
  *  Sea-level contour as line segments, stitched across faces via cellAt. */
 

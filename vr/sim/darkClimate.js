@@ -1,3 +1,4 @@
+// @provenance look
 /** Climate as a weapon — SAI, termination shock, ENMOD, water wars (dark-400 N §261–280). */
 
 import { NC, NBR } from '../sphere.js';

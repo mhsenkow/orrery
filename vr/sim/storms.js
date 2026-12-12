@@ -1,5 +1,6 @@
 /** Named storms as tracked objects — seed, steer, surge.
- *  Toy cyclones: midlatitude commas + tropical eyes when SST/shear allow. */
+ *  Toy cyclones: midlatitude commas + tropical eyes when SST/shear allow.
+ *  @provenance tagged-module */
 
 import { NC, DIR, NBR, NBR_E, NBR_N, NBR_ICHORD, AREA, cellSizeKm } from '../sphere.js';
 import { clamp, lerp } from '../math.js';
@@ -11,11 +12,11 @@ const STORM_NAMES = [
   'Isobar', 'Jet', 'Kelvin', 'Leeward', 'Mistral', 'Nimbus', 'Occlude', 'Polar',
 ];
 
-/* CYC6: ocean heat content proxy depth (m) for OHC computation */
+/* measured: 100 m — canonical upper-ocean tropical cyclone heat-content integration depth */
 const OHC_DEPTH_M = 100;
-/* CYC7: cold wake SST depression per tick behind storm centre */
+/* fitted: cold wake SST depression per tick behind storm centre */
 const COLD_WAKE_RATE = 0.012;
-/* CYC7: cold wake recovery per tick */
+/* fitted: cold wake recovery relaxation per tick */
 const COLD_WAKE_DECAY = 0.92;
 
 /**

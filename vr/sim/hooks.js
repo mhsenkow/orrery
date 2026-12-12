@@ -1,3 +1,4 @@
+// @provenance look
 /** First-ninety-seconds hooks: Vandal (acquire) and Gardener (return).
  *  See NEXT.md #1–#2. No lesson cards — one act, one place, one line. */
 

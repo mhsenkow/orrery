@@ -1,3 +1,4 @@
+// @provenance look
 /** Land war — supply lines, encirclement, forts, scorched earth (dark-400 I §161–180). */
 
 import { NC, NBR } from '../sphere.js';

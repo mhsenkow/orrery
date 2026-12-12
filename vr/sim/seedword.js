@@ -1,3 +1,4 @@
+// @provenance look
 /** Human-readable world ids — four words encode a Uint32, a suffix names the land.
  *
  *  `ember-coral-dune-frost.shattered` is a complete starting world: the same

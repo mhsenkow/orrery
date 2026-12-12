@@ -1,3 +1,4 @@
+// @provenance look
 /** Rivalry and diplomacy — relations between polities.
  *
  *  Without this, a launch has no reason and a border is just a colour. Pairwise

@@ -1,3 +1,4 @@
+// @provenance look
 /** Keyboard intents — quality-400 M9/M10/M7.
  *  Data table so shortcuts can be shown and later rebound.
  *  Planet actions apply when `#c` (the globe canvas) is focused. */

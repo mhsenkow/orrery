@@ -1,6 +1,6 @@
 {
   "note": "Golden corpus (D76). Hashes are CPU-path only. Update with: node vr/sim/headless.mjs --update-golden",
-  "generated": "2026-09-01T01:18:12.561Z",
+  "generated": "2026-12-11T23:53:49.608Z",
   "entries": [
     {
       "id": "terra-42-40",
@@ -8,7 +8,7 @@
       "seed": 42,
       "ticks": 40,
       "deepTime": false,
-      "hash": "35446fa0c0956028"
+      "hash": "c4621652f0272ee1"
     },
     {
       "id": "terra-20260808-40",
@@ -16,7 +16,7 @@
       "seed": 20260808,
       "ticks": 40,
       "deepTime": false,
-      "hash": "0e30f094236cc2b3"
+      "hash": "f4aee31399deb4fa"
     },
     {
       "id": "thrive-20260808-40",
@@ -24,7 +24,7 @@
       "seed": 20260808,
       "ticks": 40,
       "deepTime": false,
-      "hash": "8aea5535852c3a06"
+      "hash": "8cefbc1d9c939992"
     },
     {
       "id": "ares-20260808-24",
@@ -32,7 +32,7 @@
       "seed": 20260808,
       "ticks": 24,
       "deepTime": false,
-      "hash": "03c31f27a2487aed"
+      "hash": "eb56b7560f552905"
     },
     {
       "id": "daisy-1-24",
@@ -40,7 +40,7 @@
       "seed": 1,
       "ticks": 24,
       "deepTime": false,
-      "hash": "6a6499a02d219189"
+      "hash": "4bcd4ed4b906f944"
     }
   ]
 }

@@ -1,3 +1,4 @@
+// @provenance look
 import { expected } from './report.js';
 /** Opt-in gate for the Dark / Evil war layer.
  *  Off by default — PURPOSE: not one of the four faces.

@@ -1,3 +1,4 @@
+// @provenance look
 /** Surface paint per geology kind — colour, not height.
  *
  *  Ramps live in vr/data/worlds/paint.json and are evaluated by paintEval.js.

@@ -1,6 +1,7 @@
 /** Prognostic wind: rotating shallow water + heating target.
  *  Currents backlog: progatm. Height relaxes toward a thermal η_eq;
- *  momentum is stepped — geostrophy emerges, the field has memory. */
+ *  momentum is stepped — geostrophy emerges, the field has memory.
+ *  @provenance tagged-module */
 
 import { NC, DIR, AREA, NBR, N as SIM_N, NBR_E, NBR_N, NBR_IWE, NBR_IWN } from '../sphere.js';
 import { clamp } from '../math.js';

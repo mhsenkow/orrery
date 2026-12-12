@@ -1,3 +1,4 @@
+// @provenance look
 /** Lazy catalogue chunk — quality-400 K17.
  *  `catalogue.js` + `catalogue-rules.js` (~3.4k lines) stay off the boot path;
  *  first Worlds open (or any ensure) pulls them once and caches. */

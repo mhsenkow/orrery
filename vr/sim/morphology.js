@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Body-plan grammar from trait vectors.
  *
  *  Deprecated as the source of a body: a lineage's shape now comes from its genome via

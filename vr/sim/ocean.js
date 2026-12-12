@@ -1,5 +1,6 @@
 /** Circulating ocean: wind-stress SWE, salt, overturning, ENSO, waves.
- *  Currents backlog: oceanvel, ekman, gyre, wbc, salt, moc, enso, mixedlayer, wavefield. */
+ *  Currents backlog: oceanvel, ekman, gyre, wbc, salt, moc, enso, mixedlayer, wavefield.
+ *  @provenance tagged-module */
 
 import { NC, DIR, LON, NBR, AREA } from '../sphere.js';
 import { clamp } from '../math.js';

@@ -13,6 +13,7 @@
  *  land with a lightning-scale probability per cell per tick. The pinned
  *  calibration Earth is exempt — see `isPinnedEarth` — so the Holocene snapshot
  *  the model is calibrated against cannot drift by burning itself down.
+ *  @provenance tagged-module
  */
 
 import { clamp } from '../math.js';
@@ -22,20 +23,15 @@ import { isPinnedEarth } from './ruleMode.js';
 import { strike } from './lightning.js';
 import { seedStorm } from './storms.js';
 
-/** Below this a cell is out; above it, it is on the active list. */
+/* numeric: below this a cell is out; above it, it is on the active list */
 const OUT = 0.02;
-/** Fuel floor — bare rock and thin tundra do not carry a crown fire. */
+/* fitted: fuel floor — bare rock and thin tundra do not carry a crown fire */
 const MIN_FUEL = 0.10;
-/** Wet ground refuses to light however hot it is. */
+/* fitted: wet ground refuses to light however hot it is */
 const MAX_WET = 0.62;
-/* Spread fit. These two set how many neighbours a burning cell is expected to
-   set alight over its life: below 1 a fire never leaves the match, far above 2
-   it takes the continent. They are fitted, not derived, and they are fitted
-   against the *demo Earth's actual danger distribution* — which moved once
-   already (peak danger fell from 0.45 to 0.21 as the biosphere thinned, and the
-   front quietly stopped propagating). `fireReach` and the test that calls it
-   exist so the next such shift fails loudly instead of silently. */
+/* fitted: spread gain calibrated against demo Earth danger distribution */
 const SPREAD_K = 1.15;
+/* fitted: flame decay per tick calibrated with SPREAD_K */
 const FLAME_DECAY = 0.9;
 
 function ensureFields(W) {

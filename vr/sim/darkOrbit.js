@@ -1,3 +1,4 @@
+// @provenance look
 /** Orbit — satellites, debris, Kessler cascade, early warning (dark-400 P §301–320). */
 
 import { NC } from '../sphere.js';

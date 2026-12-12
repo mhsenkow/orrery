@@ -1,3 +1,4 @@
+// @provenance look
 /** Rich instrument visuals — charts, towers, spectra as SVG. */
 
 import { DIR } from '../sphere.js';

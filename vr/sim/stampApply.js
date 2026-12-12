@@ -1,3 +1,4 @@
+// @provenance look
 /** Apply authored stamp ops from stamps.json onto a world heightfield.
  *
  *  Primitives (bowl, dome, canyon, dichotomy, …) are the landform grammar

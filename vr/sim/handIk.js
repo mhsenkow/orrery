@@ -1,3 +1,4 @@
+// @provenance look
 /** XR hand skeleton helpers — pinch, cup, palm, shade + gesture→action.
  *  Next backlog hands 124. */
 

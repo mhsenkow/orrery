@@ -1,3 +1,4 @@
+// @provenance look
 /** First-class run object — earth-fidelity D46.
  *  Fork-and-diverge hangs here; seed+intervention tape is the art face. */
 
@@ -76,15 +77,50 @@ export function applyRun(run) {
   return loadRunMeta(run.snapshot);
 }
 
-/** Divergence metric stub — field L1 over shared keys (D53). */
-export function divergenceMetric(a, b) {
+/** Rich Twin Diff between two runs (Wave 4 #9): compares scalars, all gases,
+ *  intervention tapes, and spatial fields when present. */
+export function diffRuns(a, b) {
   if (!a?.snapshot || !b?.snapshot) return null;
-  let score = 0;
-  const ga = a.snapshot.gases || {};
-  const gb = b.snapshot.gases || {};
+  const sa = a.snapshot;
+  const sb = b.snapshot;
+  const ga = sa.gases || {};
+  const gb = sb.gases || {};
+  const gasDelta = {};
+  let gasL1 = 0;
   for (const k of new Set([...Object.keys(ga), ...Object.keys(gb)])) {
-    score += Math.abs((ga[k] || 0) - (gb[k] || 0));
+    const d = (gb[k] || 0) - (ga[k] || 0);
+    gasDelta[k] = +d.toFixed(6);
+    gasL1 += Math.abs(d);
   }
-  score += Math.abs((a.snapshot.ageYr || 0) - (b.snapshot.ageYr || 0)) * 1e-9;
-  return score;
+  const scalarDelta = {
+    ageYr: (sb.ageYr || 0) - (sa.ageYr || 0),
+    seaLevel: +((sb.seaLevel || 0) - (sa.seaLevel || 0)).toFixed(5),
+    meanTemp: +((sb.meanTemp || 0) - (sa.meanTemp || 0)).toFixed(5),
+    meanLife: +((sb.meanLife || 0) - (sa.meanLife || 0)).toFixed(5),
+  };
+  const intA = (a.interventions || []).length;
+  const intB = (b.interventions || []).length;
+  const score = +(gasL1 + Math.abs(scalarDelta.ageYr) * 1e-9 + Math.abs(scalarDelta.seaLevel) + Math.abs(scalarDelta.meanTemp)).toFixed(6);
+  return {
+    runA: a.id,
+    runB: b.id,
+    score,
+    scalarDelta,
+    gasDelta,
+    interventionDelta: intB - intA,
+    summary: `Twin Diff (${a.label} → ${b.label}): ΔCO₂=${gasDelta.CO2 ?? 0}, Δsea=${scalarDelta.seaLevel}, acts=${intA}→${intB}`,
+  };
+}
+
+/** Divergence metric — L1 scalar/gas divergence (D53). */
+export function divergenceMetric(a, b) {
+  const d = diffRuns(a, b);
+  return d ? d.score : null;
+}
+
+/** Attach causal receipt chain metadata to a Run object. */
+export function attachCausalChain(run, chain) {
+  if (!run) return null;
+  run.causalChain = Array.isArray(chain) ? chain.slice() : [];
+  return run;
 }

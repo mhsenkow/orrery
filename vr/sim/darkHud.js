@@ -1,3 +1,4 @@
+// @provenance look
 /** Dark HUD — death toll, doomsday, inbound (dark-400 §98, 57, 36, 361).
  *
  *  The full panel lives in the Evil desk dock. Over the globe we only show a

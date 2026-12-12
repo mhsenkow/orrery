@@ -1,3 +1,4 @@
+// @provenance look
 import { expected } from './report.js';
 /** Flat-screen playtest harness — NEXT #4 / #5 / #8.
  *  Open vr/?playtest=1 — times the 90s loop, asks comfort + legibility, copies a PLAYTESTS row.
@@ -47,6 +48,44 @@ export function formatPlaytestMarkdown(row) {
     row.decision || 'open',
   ];
   return `| ${cells.join(' | ')} |`;
+}
+
+/** Evaluate PLAYTESTS.md hard gates (GATE41–43) across recorded human rows. */
+export function evaluateCohortGates(rows = []) {
+  const n = rows.length;
+  const median = (vals) => {
+    if (!vals.length) return null;
+    const s = [...vals].sort((a, b) => a - b);
+    const m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  const comfortVals = rows.map((r) => r.comfort).filter((x) => typeof x === 'number' && Number.isFinite(x));
+  const loopVals = rows.map((r) => r.loopS).filter((x) => typeof x === 'number' && Number.isFinite(x));
+  const yesCount = rows.filter((r) => r.legibility === 'yes').length;
+  const comfortMedian = median(comfortVals);
+  const loopMedianS = median(loopVals);
+  const legibilityRate = n ? yesCount / n : 0;
+  const legibilityReq = n >= 10 ? 0.8 : 2 / 3;
+  const comfortOk = comfortMedian != null && comfortMedian >= 4;
+  const loopOk = loopMedianS != null && loopMedianS <= 90;
+  const legibilityOk = n > 0 && legibilityRate >= legibilityReq;
+  const cohortReady = n >= 6;
+  const shipReady = cohortReady && comfortOk && loopOk && legibilityOk;
+  return {
+    n,
+    cohortReady,
+    shipReady,
+    comfortMedian,
+    loopMedianS,
+    legibilityRate: Math.round(legibilityRate * 1000) / 1000,
+    gates: { comfortOk, loopOk, legibilityOk },
+    decision: !cohortReady ? 'collect-more' : shipReady ? 'ship' : 'fix',
+  };
+}
+
+/** Format all stored cohort rows as PLAYTESTS.md markdown lines. */
+export function formatCohortTable(rows = []) {
+  return rows.map(formatPlaytestMarkdown).join('\n');
 }
 
 /** Mount a small overlay. Calls onDone(row) when finished. */
@@ -132,7 +171,9 @@ export function mountPlaytestUI(opts = {}) {
     <textarea id="pt-notes" placeholder="coast drowned / fire front / herd fled …"></textarea>
     <div class="pt-row">
       <button type="button" class="pt-go" id="pt-save">Save row + copy</button>
+      <button type="button" id="pt-copy-all" title="Copy all recorded rows as PLAYTESTS.md markdown">Copy cohort</button>
     </div>
+    <p id="pt-cohort-meta" style="margin-top:4px;font-size:10.5px;color:#8fa6c9"></p>
   </div>
 </div>`;
   document.body.appendChild(root);
@@ -246,7 +287,27 @@ export function mountPlaytestUI(opts = {}) {
       expected('ORR-EXPECTED-STORAGE', 'clipboard');
     }
     phaseEl.textContent = 'Row copied — paste into PLAYTESTS.md';
+    updateCohortMeta();
     opts.onDone?.(row, md);
+  });
+
+  const cohortMetaEl = root.querySelector('#pt-cohort-meta');
+  const updateCohortMeta = () => {
+    const g = evaluateCohortGates(loadPlaytestRows());
+    if (cohortMetaEl) {
+      cohortMetaEl.textContent = `Cohort n=${g.n}/6 · decision=${g.decision}`;
+    }
+  };
+  updateCohortMeta();
+
+  root.querySelector('#pt-copy-all')?.addEventListener('click', () => {
+    const md = formatCohortTable(loadPlaytestRows());
+    try {
+      navigator.clipboard?.writeText(md);
+    } catch {
+      expected('ORR-EXPECTED-STORAGE', 'clipboard');
+    }
+    phaseEl.textContent = md ? 'Cohort rows copied to clipboard' : 'No cohort rows saved yet';
   });
 
   return api;

@@ -1,3 +1,4 @@
+// @provenance look
 /** Elevated flight / interceptor / spectacle geometry (dark-400 §82, 321–322, 330).
  *
  *  Returns packed Float32Arrays for LINE and POINT draws. Payload tints the

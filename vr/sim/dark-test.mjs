@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /**
  * Focused dark-400 asserts — Groups A/B/D keystones plus G–P hooks
  * (supply cut, Kessler, SAI termination, drone civ casualties).

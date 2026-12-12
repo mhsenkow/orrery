@@ -1,3 +1,4 @@
+// @provenance look
 /** Information & infrastructure — cyber, fog of war, propaganda (dark-400 O §281–300). */
 
 import { NC } from '../sphere.js';

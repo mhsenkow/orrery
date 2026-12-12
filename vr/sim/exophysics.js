@@ -1,13 +1,20 @@
 /** Derived exoplanet physics — composition, XUV, tides, atmospheres, class.
- *  Consumed by worldRecord.js; keeps the record module from growing unbounded. */
+ *  Consumed by worldRecord.js; keeps the record module from growing unbounded.
+ *  @provenance tagged-module */
 
 import { clamp } from '../math.js';
 
+/* measured: IAU 2015 nominal Earth equatorial/mean radius (m) */
 const R_EARTH_M = 6.371e6;
+/* measured: IAU 2015 nominal Earth mass (kg) */
 const M_EARTH_KG = 5.972e24;
+/* measured: Jupiter / Earth radius ratio */
 const R_JUP_RE = 11.21;
+/* measured: Jupiter / Earth mass ratio */
 const M_JUP_ME = 317.8;
+/* measured: IAU 2012 exact astronomical unit (m) */
 const AU_M = 1.496e11;
+/* measured: IAU 2015 nominal solar mass (kg) */
 const M_SUN_KG = 1.989e30;
 
 /** Iron / rock / water / H–He composition brackets from bulk density (g/cm³). */

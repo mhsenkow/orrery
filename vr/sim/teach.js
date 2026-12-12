@@ -1,3 +1,4 @@
+// @provenance look
 
 import { expected } from './report.js';/** First-run teaching — a door, a campaign track, and map hunts.
  *  Old REVEAL steps still exist for anyone mid-card; new visits get LESSONS.

@@ -6,10 +6,12 @@
  *
  *  White balance is a camera calibrated to 5772 K. Chromaticity moves with
  *  star temperature; luminance is preserved so exposure stays in charge.
- *  Adapting the eye to the local star would be a different picture. */
+ *  Adapting the eye to the local star would be a different picture.
+ *  @provenance tagged-module */
 
 import { blackbodyRgb } from './exophysics.js';
 
+/* measured: 5772 K — Sun nominal effective temperature, IAU 2015 */
 export const SUN_TEFF = 5772;
 export const WHITE_BALANCE = 'sun-camera';
 

@@ -1,3 +1,4 @@
+// @provenance look
 /** Colonisation front + life flux — where the biosphere is *changing*.
  *  Occupancy alone is a still life; the front is the moving edge. */
 

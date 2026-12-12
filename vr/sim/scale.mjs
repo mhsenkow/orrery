@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /** Synthetic scale test — 250 lineages, measure evolveTick cost. P0-26. */
 
 import { setResolution } from '../sphere.js';

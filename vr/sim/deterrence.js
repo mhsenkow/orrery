@@ -1,3 +1,4 @@
+// @provenance look
 /** Deterrence and escalation — arsenals, doctrine, early warning.
  *
  *  A launch today is a tool click. This module is the decision *not* to click:

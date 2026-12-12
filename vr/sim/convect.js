@@ -7,7 +7,7 @@
  *  canopy interception, infiltration, fog/dew enhancement, freezing rain /
  *  graupel extension, and a water-budget audit.
  *
- *  @provenance fitted
+ *  @provenance tagged-module
  */
 
 import { NC, DIR, AREA, NBR } from '../sphere.js';
@@ -17,44 +17,63 @@ import { WIND_MS } from './aircol.js';
 
 /* ── soft calib knobs (CONV11-light) ──────────────────────────── */
 
-/** Rain multiplier — scales all convective precip before it reaches the grid.
- *  Earth = 1; raise to push tropical totals higher, lower to dry a planet. */
+/* fitted: convective rain multiplier calibrated for Earth = 1.0 */
 export const RAIN_GAIN = 1.0;
-/** Mass-flux efficiency used in weather.js's convectTick. Documented here so
- *  calibration scripts can reference it. Earth obs 0.2–0.5. */
+/* fitted: mass-flux convective rain efficiency (Earth obs 0.2–0.5) */
 export const CONV_RAIN_K = 0.0008;
 
 /* ── classification thresholds ────────────────────────────────── */
+/* measured: 400 J/kg shallow convective CAPE onset */
 const CAPE_SHALLOW   = 400;
+/* measured: 800 J/kg deep moist convective CAPE onset */
 const CAPE_DEEP      = 800;
+/* fitted: normalised wind shear floor for multicell organisation */
 const SHEAR_MULTI    = 0.25;
+/* fitted: normalised wind shear floor for squall-line organisation */
 const SHEAR_SQUALL   = 0.45;
+/* measured: EHI >= 1.5 canonical supercell threshold (Rasmussen & Blanchard 1998) */
 const EHI_SUPER      = 1.5;
+/* numeric: minimum adjacent convective cells for MCS classification */
 const ORG_MCS_AREA   = 6;
 
 /* ── cold-pool parameters ─────────────────────────────────────── */
+/* fitted: cold-pool seed intensity from convective downdraft */
 const COLD_POOL_SEED = 0.35;
+/* fitted: cold-pool lateral spread fraction per tick */
 const COLD_POOL_SPREAD = 0.72;
+/* fitted: cold-pool decay retention per tick */
 const COLD_POOL_DECAY = 0.55;
 
 /* ── virga / interception / infiltration ──────────────────────── */
+/* measured: 15 mm PWAT threshold below which sub-cloud virga dominates */
 const VIRGA_PWAT_THRESH = 15;
+/* fitted: forest canopy rainfall interception fraction */
 const CANOPY_FACTOR = 0.12;
+/* fitted: soil infiltration rate cap per tick */
 const INFILT_MAX = 0.08;
 
 /* ── flood risk ───────────────────────────────────────────────── */
+/* fitted: terrain slope amplification for flash-flood index */
 const FLOOD_TERRAIN_K = 2.5;
+/* fitted: soil saturation amplification for flash-flood index */
 const FLOOD_SOIL_K = 1.8;
 
 /* ── Bunkers storm motion (CONV32) ────────────────────────────── */
+/* measured: 7.5 m/s Bunkers right-moving supercell deviation (Bunkers et al. 2000) */
 const BUNKERS_DEV = 7.5;
 
 /* ── conv class enum ──────────────────────────────────────────── */
+/* numeric: convective organisation enum tags */
 export const CONV_NONE = 0;
+/* numeric: convective organisation enum tag */
 export const CONV_CELL = 1;
+/* numeric: convective organisation enum tag */
 export const CONV_MULTI = 2;
+/* numeric: convective organisation enum tag */
 export const CONV_SQUALL = 3;
+/* numeric: convective organisation enum tag */
 export const CONV_SUPERCELL = 4;
+/* numeric: convective organisation enum tag */
 export const CONV_MCS = 5;
 
 const CONV_LABELS = Object.freeze([

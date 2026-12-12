@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Derived lifeClass and unlockedClass — single writer for display ladder.
  *  Phase 0 shim; Phase 1 swaps deriveGrade body to read node.slots/flags. */
 
@@ -81,4 +82,23 @@ export function unlockedClassFromPool(W) {
   if (T.endothermy) u = 7;
   if (W.rule?.earthLike && !W.rule?.deepTime) u = Math.max(u, 6);
   return u;
+}
+
+/** Single-writer setter for W.unlockedClass (Wave 4 #12). */
+export function syncUnlockedClass(W, floor = 0) {
+  const next = Math.max(floor | 0, unlockedClassFromPool(W));
+  W.unlockedClass = Math.max(0, Math.min(7, next));
+  return W.unlockedClass;
+}
+
+/** Single-writer reset for W.unlockedClass during world generation. */
+export function resetUnlockedClass(W, value = 0) {
+  W.unlockedClass = Math.max(0, Math.min(7, value | 0));
+  return W.unlockedClass;
+}
+
+/** Single-writer cell override for seeding/clearing before next deriveLifeClass pass. */
+export function setCellLifeClass(W, c, cls) {
+  if (!W?.lifeClass || c < 0 || c >= W.lifeClass.length) return;
+  W.lifeClass[c] = Math.max(0, Math.min(7, cls | 0));
 }

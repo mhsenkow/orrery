@@ -1,3 +1,4 @@
+// @provenance look
 /** Species page, genome card, tree layout, Newick — the inspectable biosphere. */
 
 import { clamp } from '../math.js';

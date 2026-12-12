@@ -1,3 +1,4 @@
+// @provenance look
 /** Picture statistics for the surface pass — CPU, no GPU.
  *  Four artefact numbers plus zonal fraction, drainage density, ramp
  *  saturation and ecotone share. `node vr/sim/surfaceStats.js` prints them. */

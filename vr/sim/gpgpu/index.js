@@ -7,6 +7,7 @@
  *  - RGBA16F when color-renderable; RGBA32F fallback; else CPU
  *
  *  Atlas: width = 6N, height = N (same strip as gbuf).
+ *  @provenance tagged-module
  */
 
 import { N as DEFAULT_N, NBR, DIR } from '../../sphere.js';
@@ -42,28 +43,20 @@ export function destroyGpgpu() {
   _shared = null;
 }
 
-/** Run one climate GPGPU tick into W, or return false for CPU fallback. */
-export function gpgpuClimateTick(W) {
-  const eng = _shared;
-  if (!eng?.ok || !eng.enabled || !W || W._gpgpuOff) return false;
-  const id = W._gpgpuSlot || 'primary';
+/** Extract GPU climate uniforms from live world W (exported for parity tests). */
+export function extractUniforms(W) {
   const R = W.rule || {};
   const rot = W.rotationPeriod || 1;
   const fScale = Math.min(4, Math.max(0.15, 1 / Math.max(0.2, Math.abs(rot))));
   const gh = W.greenhouse ?? greenhouseFromGases(W.gases || {}, R);
-  return eng.syncTick(id, W, {
+  return {
     gh,
     lapse: 0.45 * (R.gravity || 1),
     solar: (W.solar || 1) * (W._solarMod || 1),
     sea: W.seaLevel,
     airless: !!(R.airless || (W.gases && Object.values(W.gases).reduce((s, v) => s + v, 0) < 0.01)),
+    thickAir: Math.max(0, Math.min(0.92, ((R.surfacePressureBar || 1) - 2.0) / 30.0)),
     freeze: R.freeze ?? 0.32,
-    /* The same two cloud coefficients `atmoTick` uses. This shader carries its
-       own copy of the temperature equation, which is a standing invitation for
-       the two to drift — and they had: the GPU path had no cloud greenhouse at
-       all and reflected harder, so the planet the browser showed was several
-       kelvin colder than the one the tests measured, on the same world. If a
-       third term is ever added to `eq`, it has to be added here too. */
     cloudGh: (R.earthLike && !R.deepTime) ? 0.135 : 0.16,
     cloudAlb: (R.earthLike && !R.deepTime) ? 0.2 : 0.28,
     rateT: 0.08,
@@ -72,7 +65,15 @@ export function gpgpuClimateTick(W) {
     fScale,
     tidallyLocked: !!R.tidallyLocked,
     sunDir: W._sunDir || [1, 0.3, 0],
-  });
+  };
+}
+
+/** Run one climate GPGPU tick into W, or return false for CPU fallback. */
+export function gpgpuClimateTick(W) {
+  const eng = _shared;
+  if (!eng?.ok || !eng.enabled || !W || W._gpgpuOff) return false;
+  const id = W._gpgpuSlot || 'primary';
+  return eng.syncTick(id, W, extractUniforms(W));
 }
 
 function compile(gl, type, src) {
@@ -356,6 +357,7 @@ export class GpgpuEngine {
     set('uSolar', uniforms.solar ?? 1);
     set('uSea', uniforms.sea ?? 0);
     set('uAirless', uniforms.airless ? 1 : 0);
+    set('uThickAir', uniforms.thickAir || 0);
     set('uFreeze', uniforms.freeze ?? 0.32);
     set('uCloudGh', uniforms.cloudGh ?? 0.135);
     set('uCloudAlb', uniforms.cloudAlb ?? 0.2);

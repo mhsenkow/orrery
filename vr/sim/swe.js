@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Rotating shallow water on the cube-sphere. One layer, east–north.
  *  Height + two velocities. No elliptic solve. Currents `progatm`. */
 

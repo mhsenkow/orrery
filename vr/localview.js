@@ -18,6 +18,13 @@ import { isLand, isSubmerged } from './sim/cellSurface.js';
 import { squareSegments } from './sim/isoline.js';
 import { BRUSH } from './sim/god/brush.js';
 import { precipTypeAt, visibilityReduction, frostDewAt, rainbowAt } from './sim/weather.js';
+import {
+  sampleTransect, drawCutaway, ensureCutawayButton, isCutawayOpen,
+  setCutawayOpen, toggleCutaway,
+} from './sim/cutaway.js';
+import { drawDescentContinuity } from './sim/descentBridge.js';
+import { canopySwayAtZoom, silhouetteRimStyle } from './sim/motionCraft.js';
+export { isCutawayOpen, setCutawayOpen, toggleCutaway };
 
 /** Frame ladder: I (icon) → C (metrics chip) → S → M → L → XL → Full.
  *  I/C are chrome modes; S–XL size the map. Panel width is locked to the
@@ -599,15 +606,19 @@ export function drawLocalView(cvs, inspect, opts = {}) {
   const ctx = cvs.getContext('2d');
   const Wpx = cvs.width, Hpx = cvs.height;
   const dpr = cvs._dpr || 1;
+  if (typeof document !== 'undefined') ensureCutawayButton(document);
+  const showCutaway = Boolean(opts.cutaway ?? isCutawayOpen()) && Hpx >= 160 * dpr;
+  const cutH = showCutaway ? Math.round(Hpx * 0.34) : 0;
+  const mapH = Hpx - cutH;
 
   const focus = pickFocusCell(inspect, pin, seek);
   const patch = unwrapPatch(focus, radius);
   const { cells, side } = patch;
   const pad = Math.max(4, (4 * dpr) | 0);
-  const cellPx = Math.max(1, Math.floor((Math.min(Wpx, Hpx) - pad * 2) / side));
+  const cellPx = Math.max(1, Math.floor((Math.min(Wpx, mapH) - pad * 2) / side));
   const ox = ((Wpx - side * cellPx) / 2) | 0;
-  const oy = ((Hpx - side * cellPx) / 2) | 0;
-  patch.layout = { cellPx, ox, oy, Wpx, Hpx, dpr, cssSize: cvs._cssSize || Wpx / dpr };
+  const oy = ((mapH - side * cellPx) / 2) | 0;
+  patch.layout = { cellPx, ox, oy, Wpx, Hpx: mapH, dpr, cssSize: cvs._cssSize || Wpx / dpr };
 
   if (focus !== _pan.to) {
     const prev = _pan.to;
@@ -813,8 +824,27 @@ export function drawLocalView(cvs, inspect, opts = {}) {
   ctx.moveTo(fx, fy - arm); ctx.lineTo(fx, fy + arm);
   ctx.stroke();
 
+  drawDescentContinuity(ctx, W, ENT, patch, opts);
   drawScaleBar(ctx, ox, oy, cellPx, side, dpr, census.line);
+  if (showCutaway) {
+    // Dashed horizontal transect indicator across the center row being sliced
+    const cutLineY = oy + ((side >> 1) + 0.5) * cellPx;
+    ctx.strokeStyle = 'rgba(255,216,118,0.68)';
+    ctx.lineWidth = Math.max(1, dpr);
+    ctx.setLineDash([4 * dpr, 3 * dpr]);
+    ctx.beginPath();
+    ctx.moveTo(ox, cutLineY);
+    ctx.lineTo(ox + side * cellPx, cutLineY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.restore();
+
+  if (showCutaway && cutH >= 48) {
+    const transect = sampleTransect(W, patch);
+    drawCutaway(ctx, transect, { x: 0, y: mapH, w: Wpx, h: cutH }, dpr);
+    patch.transect = transect;
+  }
 
   if (_pan.far && _hold?.width && panU < 1) {
     ctx.globalAlpha = 1 - panE;
@@ -2225,13 +2255,14 @@ function drawScaleBar(ctx, ox, oy, cellPx, side, dpr, censusLine) {
   }
 }
 
-function drawKindGlyph(ctx, cx, cy, cellPx, kind) {
+function drawKindGlyph(ctx, cx, cy, cellPx, kind, bgRgb = null) {
   const r = Math.max(1.8, cellPx * (kind === 5 ? 0.3 : kind <= 2 ? 0.22 : 0.2));
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(8,12,18,0.78)';
-  ctx.lineWidth = Math.max(1.2, cellPx * 0.1);
+  const rim = bgRgb && KIND_RGB[kind] ? silhouetteRimStyle(KIND_RGB[kind], bgRgb) : null;
+  ctx.strokeStyle = rim?.needed ? rim.stroke : 'rgba(8,12,18,0.78)';
+  ctx.lineWidth = Math.max(1.2, cellPx * (rim?.needed ? 0.14 : 0.1));
   const path = () => {
     if (kind <= 2) {
       ctx.beginPath();

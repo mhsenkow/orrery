@@ -1,3 +1,4 @@
+// @provenance look
 /** Headless living-layer scoreboard — eleven numbers in one place.
  *  Thrive backlog `livemetric`. */
 

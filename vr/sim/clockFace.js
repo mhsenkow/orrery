@@ -1,3 +1,4 @@
+// @provenance look
 /** Lived time vs years — two clocks, one panel.
  *
  *  Now: watch one year slowly — day, season and moon on the presentation clock.

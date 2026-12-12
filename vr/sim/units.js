@@ -1,3 +1,4 @@
+// @provenance look
 /** Unit registry — one place for sim field meanings (earth-fidelity A21).
  *  Moved out of carbon.js; instruments and saves import from here. */
 

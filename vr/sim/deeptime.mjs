@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /** Deep-time probe — headless evolution witness (biosphere plan P0-02…P0-07). */
 
 import { setResolution } from '../sphere.js';

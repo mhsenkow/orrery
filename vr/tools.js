@@ -3,6 +3,7 @@
 import { clamp, vnoise } from './math.js';
 import { NC, DIR, NBR, dirToCell, cellKm } from './sphere.js';
 import { W, chronLog, seedLife, serializeRun } from './world.js';
+import { emitSurfaceImpulse } from './sim/brushImpulse.js';
 import { injectGas } from './sim/atmo.js';
 import { startTsunami } from './sim/hydro.js';
 import { coreSample, iceCore } from './sim/instruments.js';
@@ -294,6 +295,7 @@ export function useToolAt(cell, extra = {}) {
   }
 
   let result = { ok: true, tool: tool.id, pay: gate.pay };
+  if (tool.id !== 'inspect') emitSurfaceImpulse(cell, tool.id, BRUSH.radiusRad);
 
   switch (tool.id) {
     case 'inspect':

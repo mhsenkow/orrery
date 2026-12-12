@@ -1,5 +1,6 @@
 /** Host star as a first-class object.
- *  Exoparams: host from record when available; regex fallback fixed (TRAPPIST). */
+ *  Exoparams: host from record when available; regex fallback fixed (TRAPPIST).
+ *  @provenance tagged-module */
 
 import {
   luminosityFromRT,

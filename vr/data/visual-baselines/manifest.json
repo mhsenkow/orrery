@@ -1,0 +1,63 @@
+{
+  "capturedAt": "2026-12-11T23:00:55.532Z",
+  "width": 1280,
+  "height": 720,
+  "views": [
+    {
+      "id": "earth-orbit",
+      "file": "earth-orbit.png",
+      "pitch": "hud",
+      "query": "demo=1&skipOrigin=1&seed=20260808&land=auto",
+      "ms": 24868
+    },
+    {
+      "id": "earth-terminator",
+      "file": "earth-terminator.png",
+      "pitch": "terminator",
+      "query": "demo=1&skipOrigin=1&seed=20260808&land=auto",
+      "ms": 26249
+    },
+    {
+      "id": "earth-weather",
+      "file": "earth-weather.png",
+      "pitch": "currents",
+      "query": "demo=1&skipOrigin=1&seed=20260808&land=auto",
+      "ms": 24049
+    },
+    {
+      "id": "earth-localview",
+      "file": "earth-localview.png",
+      "pitch": "local",
+      "query": "demo=1&skipOrigin=1&seed=20260808&land=auto",
+      "ms": 21626
+    },
+    {
+      "id": "venus-orbit",
+      "file": "venus-orbit.png",
+      "pitch": "venus",
+      "query": "demo=1&skipOrigin=1&seed=42",
+      "ms": 24265
+    },
+    {
+      "id": "mars-orbit",
+      "file": "mars-orbit.png",
+      "pitch": "mars",
+      "query": "demo=1&skipOrigin=1&seed=42",
+      "ms": 24595
+    },
+    {
+      "id": "europa-orbit",
+      "file": "europa-orbit.png",
+      "pitch": "europa",
+      "query": "demo=1&skipOrigin=1&seed=42",
+      "ms": 30236
+    },
+    {
+      "id": "daisyworld-orbit",
+      "file": "daisyworld-orbit.png",
+      "pitch": "daisy",
+      "query": "demo=1&skipOrigin=1&seed=42",
+      "ms": 25451
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "blessedAt": "2026-12-11T23:04:58.558Z",
+  "views": {
+    "daisyworld-orbit": {
+      "width": 1280,
+      "height": 720,
+      "meanLuma": 45.59,
+      "p05": 13,
+      "p50": 36,
+      "p95": 104,
+      "tonalSpread": 91,
+      "highlightClipPct": 0.07,
+      "nonBlackPct": 99.97,
+      "seamRatio": 1.091
+    },
+    "earth-localview": {
+      "width": 1280,
+      "height": 720,
+      "meanLuma": 31.25,
+      "p05": 13,
+      "p50": 26,
+      "p95": 65,
+      "tonalSpread": 52,
+      "highlightClipPct": 0.018,
+      "nonBlackPct": 99.92,
+      "seamRatio": 4.227
+    },
+    "earth-orbit": {
+      "width": 1280,
+      "height": 720,
+      "meanLuma": 44.49,
+      "p05": 13,
+      "p50": 29,
+      "p95": 121,
+      "tonalSpread": 108,
+      "highlightClipPct": 0.626,
+      "nonBlackPct": 100,
+      "seamRatio": 0.835
+    },
+    "earth-terminator": {
+      "width": 1280,
+      "height": 720,
+      "meanLuma": 43.69,
+      "p05": 13,
+      "p50": 30,
+      "p95": 115,
+      "tonalSpread": 102,
+      "highlightClipPct": 0.15,
+      "nonBlackPct": 100,
+      "seamRatio": 1.577
+    },
+    "earth-weather": {
+      "width": 1280,
+      "height": 720,
+      "meanLuma": 62.63,
+      "p05": 14,
+      "p50": 35,
+      "p95": 181,
+      "tonalSpread": 167,
+      "highlightClipPct": 0.154,
+      "nonBlackPct": 99.99,
+      "seamRatio": 1.078
+    },
+    "europa-orbit": {
+      "width": 1280,
+      "height": 720,
+      "meanLuma": 93.71,
+      "p05": 13,
+      "p50": 42,
+      "p95": 213,
+      "tonalSpread": 200,
+      "highlightClipPct": 0.037,
+      "nonBlackPct": 99.99,
+      "seamRatio": 1.229
+    },
+    "mars-orbit": {
+      "width": 1280,
+      "height": 720,
+      "meanLuma": 74.89,
+      "p05": 13,
+      "p50": 42,
+      "p95": 189,
+      "tonalSpread": 176,
+      "highlightClipPct": 0.015,
+      "nonBlackPct": 99.97,
+      "seamRatio": 0.699
+    },
+    "venus-orbit": {
+      "width": 1280,
+      "height": 720,
+      "meanLuma": 55.36,
+      "p05": 13,
+      "p50": 49,
+      "p95": 157,
+      "tonalSpread": 144,
+      "highlightClipPct": 0.36,
+      "nonBlackPct": 100,
+      "seamRatio": 0.668
+    }
+  }
+}

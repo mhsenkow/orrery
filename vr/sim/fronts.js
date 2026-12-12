@@ -5,7 +5,7 @@
  *  and overlays can consume.  Nothing here is prognostic — every field is
  *  re-derived each tick from the state that wind.js and atmo.js own.
  *
- *  @provenance fitted
+ *  @provenance tagged-module
  */
 
 import { NC, DIR, NBR, AREA, NBR_E, NBR_N, NBR_IWE, NBR_IWN } from '../sphere.js';
@@ -14,27 +14,27 @@ import { hasSurface } from './planetKind.js';
 
 /* ── tuning constants ──────────────────────────────────────────── */
 
-/** FRONT1: frontogenesis sensitivity — deformation × |∇T| product gain */
+/* fitted: FRONT1 frontogenesis sensitivity — deformation × |∇T| product gain */
 const FGEN_GAIN = 18;
-/** FRONT1: moisture gradient contribution weight */
+/* fitted: FRONT1 moisture gradient contribution weight */
 const FGEN_MOIST = 6;
-/** FRONT7: precip boost along strong fronts */
+/* fitted: FRONT7 precip boost along strong fronts */
 const FRONT_PRECIP_BOOST = 0.06;
-/** FRONT14: Eady growth rate gain */
+/* fitted: FRONT14 Eady baroclinic growth rate gain */
 const EADY_GAIN = 2.2;
-/** FRONT15: jet speed threshold for streak detection (normalised) */
+/* fitted: FRONT15 normalised jet speed threshold for streak detection */
 const JET_STREAK_THRESH = 0.55;
-/** FRONT20: blocking persistence decay per tick */
+/* fitted: FRONT20 blocking persistence decay per tick */
 const BLOCK_DECAY = 0.92;
-/** FRONT20: press anomaly threshold for ridge detection */
+/* fitted: FRONT20 pressure anomaly threshold for ridge detection */
 const BLOCK_PRESS_THRESH = 0.08;
-/** FRONT25: cold tongue ΔT threshold */
+/* fitted: FRONT25 cold tongue ΔT threshold */
 const COLD_TONGUE_DT = 0.12;
-/** FRONT13: storm track accumulation rate */
+/* fitted: FRONT13 storm track accumulation rate */
 const TRACK_RATE = 0.04;
-/** FRONT13: storm track decay */
+/* fitted: FRONT13 storm track decay */
 const TRACK_DECAY = 0.96;
-/** FRONT31: sea-breeze ΔT threshold */
+/* fitted: FRONT31 sea-breeze ΔT threshold */
 const BREEZE_DT = 0.06;
 
 /* ── helpers ───────────────────────────────────────────────────── */

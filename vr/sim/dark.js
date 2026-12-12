@@ -1,3 +1,4 @@
+// @provenance look
 /** Dark umbrella — consequence, accounting, visuals, and ticks for G–T.
  *
  *  Groups A–C own countries, diplomacy and deterrence. This file is the rest:

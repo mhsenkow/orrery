@@ -1,3 +1,4 @@
+// @provenance look
 /** Post-process hypsometry — fractal coastlines and softer continental shapes.
  *  Applied after plate isostasy so Voronoi cells read as natural landmasses. */
 

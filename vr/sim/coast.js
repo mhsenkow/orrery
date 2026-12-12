@@ -1,3 +1,4 @@
+// @provenance tagged-module
 /** Coast desk — intertidal, flats, flood risk, harbour settlements. */
 
 import { NC } from '../sphere.js';

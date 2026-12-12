@@ -165,3 +165,107 @@ export function setLetItRun(on) {
   W.letItRun = !!on;
   W.ambientMode = !!on;
 }
+
+/** Unified Two-Clock Auto-Slow Watch contract (Wave 3 #7).
+ *  Module-scoped ledger (no undeclared W.* keys) tracking when deep-time watch
+ *  automatically steps down to human-scale pace on major planetary events. */
+const _autoSlow = {
+  enabled: true,
+  active: false,
+  reason: '',
+  label: '',
+  prevFace: 'years',
+  prevRateId: 'auto',
+  lastState: null,
+  lastExtCount: 0,
+  lastMomentCount: 0,
+};
+
+export function resetAutoSlowWatch(Wref = W) {
+  _autoSlow.active = false;
+  _autoSlow.reason = '';
+  _autoSlow.label = '';
+  _autoSlow.lastState = Wref?.state || null;
+  _autoSlow.lastExtCount = Wref?.tree?.extinctions?.length || 0;
+  _autoSlow.lastMomentCount = Object.keys(Wref?.moments || {}).length;
+}
+
+export function setAutoSlowEnabled(on) {
+  _autoSlow.enabled = Boolean(on);
+  return _autoSlow.enabled;
+}
+
+/** Inspect live world state and auto-slow deep-time clocks when a major event hits. */
+export function evaluateAutoSlow(Wref = W, { setClockFaceFn = null, setTimeRateFn = setTimeRate } = {}) {
+  if (!_autoSlow.enabled || !Wref) return null;
+  const dtYr = Wref.dtYr || 1;
+  const momentCount = Object.keys(Wref.moments || {}).length;
+  const extCount = Wref.tree?.extinctions?.length || 0;
+  const sevStorm = (Wref.storms || []).find((s) => (s.cat || 0) >= 4);
+
+  let trigger = null;
+  if (_autoSlow.lastState && Wref.state && Wref.state !== _autoSlow.lastState) {
+    trigger = { reason: 'state', label: `${_autoSlow.lastState} → ${Wref.state}` };
+  } else if (extCount > _autoSlow.lastExtCount) {
+    const last = Wref.tree.extinctions[extCount - 1];
+    trigger = { reason: 'extinction', label: last?.name || 'Mass extinction' };
+  } else if (momentCount > _autoSlow.lastMomentCount) {
+    const vals = Object.values(Wref.moments || {});
+    const newest = vals[vals.length - 1];
+    trigger = { reason: 'moment', label: newest?.label || 'New milestone' };
+  } else if (sevStorm && dtYr >= 10) {
+    trigger = { reason: 'storm', label: `${sevStorm.name || 'Superstorm'} Cat ${sevStorm.cat}` };
+  }
+
+  _autoSlow.lastState = Wref.state || _autoSlow.lastState;
+  _autoSlow.lastExtCount = extCount;
+  _autoSlow.lastMomentCount = momentCount;
+
+  if (!trigger || dtYr <= 1) return null;
+  _autoSlow.prevFace = Wref.clockFace || 'years';
+  _autoSlow.prevRateId = Wref.timeRateId || 'auto';
+  _autoSlow.active = true;
+  _autoSlow.reason = trigger.reason;
+  _autoSlow.label = trigger.label;
+  if (setTimeRateFn) setTimeRateFn('season');
+  if (setClockFaceFn && trigger.reason === 'storm') setClockFaceFn(Wref, 'now');
+  return autoSlowStatus();
+}
+
+/** Restore the prior fast clock rate & face after inspecting an auto-slowed event. */
+export function resumeFromAutoSlow(Wref = W, { setClockFaceFn = null, setTimeRateFn = setTimeRate } = {}) {
+  if (!_autoSlow.active) return false;
+  const prevFace = _autoSlow.prevFace;
+  const prevRate = _autoSlow.prevRateId;
+  _autoSlow.active = false;
+  _autoSlow.reason = '';
+  _autoSlow.label = '';
+  if (setClockFaceFn) setClockFaceFn(Wref, prevFace);
+  if (setTimeRateFn) setTimeRateFn(prevRate);
+  return true;
+}
+
+export function autoSlowStatus() {
+  return {
+    enabled: _autoSlow.enabled,
+    active: _autoSlow.active,
+    reason: _autoSlow.reason,
+    label: _autoSlow.label,
+    prevFace: _autoSlow.prevFace,
+    prevRateId: _autoSlow.prevRateId,
+  };
+}
+
+/** Unified two-clock contract snapshot for HUD & tests. */
+export function clockContractSnapshot(Wref = W) {
+  const face = Wref?.clockFace === 'now' || Wref?._livedActive ? 'now' : 'years';
+  const rate = timeClockInfo(Wref);
+  return {
+    face,
+    rateId: rate.id,
+    rateLabel: rate.rate,
+    dtText: face === 'now' ? '1 day/tick (lived)' : rate.dt,
+    dtYr: face === 'now' ? 1 / 365.25 : rate.dtYr,
+    autoSlow: autoSlowStatus(),
+  };
+}

@@ -1,3 +1,4 @@
+// @provenance look
 /** Cernunnos voice — floating train-of-thought about the view.
  *  Story first (dense, animal, seasonal). Diagnosis when the living layer
  *  goes quiet or stuck. Optional local mind (thoughtMind.js) may rewrite

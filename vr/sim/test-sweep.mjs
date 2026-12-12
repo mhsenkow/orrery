@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @provenance look
 /** Sweep tier — quality-400 F13.
  *  Long holds that must not sit in the edit loop. */
 
