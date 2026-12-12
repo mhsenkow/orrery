@@ -18,8 +18,8 @@ One backlog. Capacity is the first ninety seconds, not the dock.
 | 6 | **Ares summer column recovery** | Winter freezes ~28%; summer scale stays low. | Equinox / summer pressure rises toward mean. |
 | 7 | **Cryosphere Earth tighten** | IceFrac band OK; growth still sketchy inland. | Ice growth/melt closes remaining gap vs reference. |
 | 8 | **Commit / ship a build** | Quality + fidelity gates green; playtests pending. | Tag or release note after n≥6 rows. |
-| 9 | **Look temporal / E30 wave** | Material LOD + descent + creatures capacity landed. | Promote render interpolation + dirty colour uploads from look-finesse audit when capacity frees. |
-| 10 | **Confirm Pages flash on live** | Local `pitch=currents` now ~0.3% samples >3/s (was ~40%). | Same metric on `mhsenkow.github.io/orrery` after this deploy. |
+| 9 | **Postcard / pitch Calm assert** | Helpers landed; keep capture stable in CI. | Fast assert that pitchShot forces Calm + fixed exposure. |
+| 10 | **Look temporal / E30 wave** | Capacity look landed; interpolate between ticks still open. | E30 colour/render interpolation + dirty uploads without golden churn. |
 
 ---
 
@@ -35,7 +35,7 @@ One backlog. Capacity is the first ninety seconds, not the dock.
 
 **Look/feel finesse capacity** — weather currents non-additive under Calm; local storm/cue calm parity; land/ice Fresnel + diagram look; pupil exposure lag; `beginDescent` on keyboard/pinch; two-sided cam blend; `canopySwayAtZoom` + silhouette rims + distance gait; orbit entity rim light. Full 250 stays in-plan, not a new backlog file.
 
-**Weather-view flash (local re-measure)** — `pitch=currents` WCAG-style samples >3 flashes/s fell from ~40% to **~0.3%** (Calm on/off both); mean ~0.05 flashes/s. Confirm on Pages after deploy.
+**Weather-view flash cleared** — `pitch=currents` WCAG-style samples >3 flashes/s fell from ~40% to **~0.3%** locally and on Pages (`mhsenkow.github.io/orrery`); mean ~0.05 flashes/s.
 
 See [`briefs/shipped.md`](briefs/shipped.md).
 
