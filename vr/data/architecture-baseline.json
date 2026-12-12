@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-11",
-  "mainJsLines": 2124,
+  "updated": "2026-12-12",
+  "mainJsLines": 2178,
   "renderJsLines": 1083,
-  "indexHtmlLines": 851,
-  "indexHtmlIds": 216,
+  "indexHtmlLines": 853,
+  "indexHtmlIds": 218,
   "inlineCssLines": 211,
   "stylesCssFiles": 7,
-  "stylesCssBytes": 87523,
+  "stylesCssBytes": 88152,
   "censusNames": 832,
   "bareCatches": 0,
   "note": "architecture-400 ratchets — growth fails CI"

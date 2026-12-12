@@ -234,6 +234,55 @@ await section('url flags present (F37)', () => {
     readFileSync(join(__dir, '../render.js'), 'utf8') +
     readFileSync(join(__dir, '../glPrograms.js'), 'utf8');
   ok('F-cloud-vnoise', /densAt[\s\S]*?vnoise\(sp \* 3\.2/.test(render));
+  // Photosensitivity (calm-sun plan): no per-frame storm hash, lightning eased and capped,
+  // Calm lights defaults on under reduced motion and is wired to the View panel.
+  const glp = readFileSync(join(__dir, '../glPrograms.js'), 'utf8');
+  const palette = readFileSync(join(__dir, '../planetPalette.js'), 'utf8');
+  ok('F-storm-no-hash', !/uTime\s*\*\s*41/.test(glp) && /uCalm/.test(glp));
+  ok(
+    'F-lightning-eased',
+    /FLASH_PEAK\s*=\s*0\.6\b/.test(palette) && /_flashShown\[c\]\s*\+=/.test(palette),
+  );
+  ok('F-flare-capped', /FLARE_PEAK_K\s*=\s*0\.15\b/.test(palette) && /_flareShown/.test(palette));
+  ok(
+    'F-calm-default',
+    bootCtl.includes("'orrery-calm-lights'") &&
+      bootCtl.includes('calmStored == null ? true') &&
+      html.includes('id="viewCalmLights"') &&
+      html.includes('id="viewWatchOrigin"'),
+  );
+  ok(
+    'F-origin-skip-default',
+    /Skip by default/.test(main) &&
+      /searchParams\.get\('origin'\) === '1'/.test(main) &&
+      /forceOrigin/.test(main),
+  );
+  ok('F-aurora-calm', /mix\([^;]*uCalm[\s\S]*?aurPulse|aurPulse[\s\S]*?uCalm/.test(glp));
+  ok('F-perf-baseline', existsSync(join(__dir, '../data/perf-baseline.json')));
+  ok('F-pixel-budget', /pixelBudgetDpr/.test(main) && /maxCatchUp/.test(main));
+  const flowviz = readFileSync(join(__dir, 'flowviz.js'), 'utf8');
+  const scenePass = readFileSync(join(__dir, '../scenePass.js'), 'utf8');
+  const localview = readFileSync(join(__dir, '../localview.js'), 'utf8');
+  const descent = readFileSync(join(__dir, 'descentBridge.js'), 'utf8');
+  const present = readFileSync(join(__dir, 'present.js'), 'utf8');
+  ok(
+    'F-flow-calm',
+    /isCalmLights/.test(flowviz) &&
+      /ONE_MINUS_SRC_ALPHA/.test(scenePass) &&
+      /_calm \?/.test(scenePass),
+  );
+  ok(
+    'F-local-storm-calm',
+    /!isCalmLights\(\)\s*&&\s*storm/.test(localview) || /isCalmLights\(\).*storm/.test(localview),
+  );
+  ok('F-descend-keyboard', /function descendKeyboard[\s\S]*?beginDescent\(S,\s*W/.test(main));
+  ok('F-descent-twosided', /descending[\s\S]*?qnlerp/.test(descent));
+  ok('F-canopy-sway-wired', /canopySwayAtZoom/.test(present) && /windSway/.test(present));
+  ok(
+    'F-silhouette-local',
+    /silhouetteRimStyle/.test(localview) && /drawKindGlyph\([^)]*terrainRgb/.test(localview),
+  );
+  ok('F-land-fresnel', /landFres|wetSpec|iceFres/.test(glp) && /glint \*= 1\.0 - uLook/.test(glp));
 });
 
 await section('save harden (I8/I22)', async () => {

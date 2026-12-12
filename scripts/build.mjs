@@ -54,11 +54,11 @@ if (!mainOut) {
 const mainRel = './' + mainOut.replace(/^dist\/vr\//, '').replace(/\\/g, '/');
 
 // Static assets the unbundled path still needs beside the entry.
+// Skip vr/models (optional Cernunnos weights, ~198 MB) — #63.
 const copies = [
   ['vr/styles', join(OUT, 'styles')],
   ['vr/fonts', join(OUT, 'fonts')],
   ['vr/data', join(OUT, 'data')],
-  ['vr/models', join(OUT, 'models')],
   ['vr/vendor', join(OUT, 'vendor')],
   ['shared/tokens.css', join(DIST, 'shared/tokens.css')],
 ];
@@ -67,11 +67,19 @@ for (const [src, dest] of copies) {
   if (!existsSync(from)) continue;
   cpSync(from, dest, { recursive: true });
 }
+// Keep models README only so Local mind docs still resolve.
+{
+  const readme = join(ROOT, 'vr/models/cernunnos/README.md');
+  if (existsSync(readme)) {
+    mkdirSync(join(OUT, 'models/cernunnos'), { recursive: true });
+    cpSync(readme, join(OUT, 'models/cernunnos/README.md'));
+  }
+}
 
 let html = readFileSync(join(ROOT, 'vr/index.html'), 'utf8');
 html = html.replace(
   /<script type="module" src="\.\/main\.js[^"]*"><\/script>/,
-  `<script type="module" src="${mainRel}"></script>`,
+  `<link rel="modulepreload" href="${mainRel}">\n<script type="module" src="${mainRel}"></script>`,
 );
 // tokens path stays ../shared/tokens.css — dist mirrors that.
 writeFileSync(join(OUT, 'index.html'), html);

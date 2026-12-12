@@ -77,6 +77,9 @@ export function stepDescent(S, nowMs = monoMs()) {
   const e = easeInOutCubic(u);
   if (_state.phase === 'descending') {
     S.camDist = _state.originCamDist + (_state.targetCamDist - _state.originCamDist) * e;
+    /* Two-sided cam blend: ease toward the saved origin face while closing in
+       (ascent already lerped; descent previously only changed camDist). */
+    if (S.q) qnlerp(S.q, S.q, _state.originQ, e * 0.35);
     if (u >= 1) _state.phase = 'local';
   } else {
     S.camDist = _state.targetCamDist + (_state.originCamDist - _state.targetCamDist) * e;
@@ -238,8 +241,8 @@ export function syncOrbitBreadcrumb(doc, onReturn) {
   if (!btn) {
     btn = doc.createElement('button');
     btn.type = 'button';
+    btn.className = 'orbit-breadcrumb';
     btn.setAttribute('data-orbit-breadcrumb', '1');
-    btn.style.cssText = 'margin-left:4px;padding:2px 7px;border-radius:4px;border:1px solid rgba(130,192,255,0.42);background:rgba(28,58,104,0.68);color:#e6f2ff;font:600 9px/1.2 ui-monospace,monospace;cursor:pointer;';
     btn.addEventListener('click', () => onReturn?.());
     bar.appendChild(btn);
   }

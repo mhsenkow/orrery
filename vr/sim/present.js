@@ -11,6 +11,7 @@ import { isSubmerged, cellElev } from './cellSurface.js';
 import { currentSentence } from './ocean.js';
 import { usesWhittakerCover } from './planetKind.js';
 import { featureAt } from './definition.js';
+import { canopySwayAtZoom } from './motionCraft.js';
 
 let _t = 0;
 let _reduced = false;
@@ -89,14 +90,16 @@ export function windSway(c, i, cellPx) {
   const wu = W.windU?.[c] || 0;
   const wv = W.windV?.[c] || 0;
   const spd = Math.hypot(wu, wv);
-  const amp = Math.min(cellPx * 0.16, (0.6 + spd * 4.5) * Math.max(1, cellPx * 0.04));
   const p = stampPhase(c, i);
+  /* Distance-faded canopy sway (motion-scorecard §4) — zero shimmer at coarse px. */
+  const sway = canopySwayAtZoom(spd, cellPx, p);
+  if (sway.amp <= 0) return [0, 0];
   const ux = wu || 0.15;
   const uy = wv || 0.05;
   const len = Math.hypot(ux, uy) || 1;
   return [
-    Math.sin(p) * amp * (ux / len),
-    Math.cos(p * 0.71) * amp * 0.28 * (uy / len),
+    sway.dx * (ux / len),
+    sway.dy * (uy / len),
   ];
 }
 

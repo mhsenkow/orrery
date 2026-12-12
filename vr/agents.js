@@ -6,6 +6,7 @@ import { mulberry32, clamp } from './math.js';
 import { NC, DIR, NBR } from './sphere.js';
 import { W } from './world.js';
 import { advanceGait } from './sim/motionCraft.js';
+import { isCalmLights } from './planetPalette.js';
 import { logEvent } from './chronicle.js';
 import { KIND_RGB, cladeRGB } from './sim/lifeColour.js';
 import { rngOf } from './sim/rng.js';
@@ -938,12 +939,14 @@ export function presentAgents() {
     let tg = m.baseG ?? ENT.data[o + 6];
     let tb = m.baseB ?? ENT.data[o + 7];
     if (m.behav === 'hunt') {
-      sc *= 1.22 + Math.sin(t * 9 + i) * 0.06;
+      const pulse = isCalmLights() ? 0 : Math.sin(t * 9 + i) * 0.06;
+      sc *= 1.22 + pulse;
       tr = Math.min(1, tr * 0.55 + 0.55);
       tg = tg * 0.45;
       tb = tb * 0.35;
     } else if (m.behav === 'flee') {
-      sc *= 1.12 + Math.sin(t * 14 + i) * 0.08;
+      const pulse = isCalmLights() ? 0 : Math.sin(t * 14 + i) * 0.08;
+      sc *= 1.12 + pulse;
       tr = Math.min(1, tr * 0.7 + 0.35);
       tg = Math.min(1, tg * 0.55 + 0.25);
       tb = tb * 0.4;

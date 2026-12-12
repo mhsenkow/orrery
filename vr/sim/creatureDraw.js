@@ -45,7 +45,8 @@ export function drawCreature(ctx, plan, cx, cy, size, opts = {}) {
   if (flip < 0) ctx.scale(-1, 1);
   if (lean) ctx.transform(1, 0, lean, 1, 0, 0);
   const age = opts.ageFrac ?? 1;
-  ctx.scale(s * (0.55 + age * 0.45) / 32, s * (0.55 + age * 0.45) / 32);
+  const squash = Number.isFinite(opts.squash) ? clamp(opts.squash, 0.78, 1.24) : 1;
+  ctx.scale(s * (0.55 + age * 0.45) * squash / 32, s * (0.55 + age * 0.45) / squash / 32);
 
   const sym = plan.symmetryOrder | 0;
   const fill = opts.fill || fillOf(plan);

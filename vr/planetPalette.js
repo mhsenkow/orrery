@@ -13,6 +13,23 @@ import { BRUSH } from './sim/god/brush.js';
 import { localSeaLevel, isSubmerged } from './sim/cellSurface.js';
 import { illuminantGain, starTeffOf, isSunTeff } from './sim/illum.js';
 
+/* Render-side easing for lightning and the flare wash. The sim keeps its own
+   values (fire ignition and darkOrbit read them); these only smooth what is
+   painted, so the picture never snaps and no bright flash exceeds FLASH_PEAK. */
+const FLASH_TAU_MS = 300;
+const FLASH_PEAK = 0.6;
+const FLARE_TAU_MS = 1000;
+const FLARE_PEAK_K = 0.15; // flare clamp 1.2 × 0.15 = 0.18 at most
+let _flashShown = new Float32Array(0);
+let _flareShown = 0;
+let _easeLastMs = 0;
+let _calmLights = false;
+
+/** Calm lights: no bolt flashes; flare wash still eases in, just dimmer. */
+export function setCalmLights(on) { _calmLights = !!on; }
+/** Read current Calm lights flag (for localview / flowviz / agents). */
+export function isCalmLights() { return _calmLights; }
+
 const WASH_FEATHER_KM = 150;
 let _warheadCells = null;
 let _plumeCells = null;
@@ -116,6 +133,14 @@ export function bakeCellColours(_cellDat, opts = {}) {
   const preview = BRUSH.preview;
   const previewSet = preview?.length ? new Set(preview) : null;
   const t0 = (typeof performance !== 'undefined') ? performance.now() : 0;
+  /* Ease the painted flash and flare toward the sim values. dt is clamped so a
+     long pause does not jump; the first bake after a gap starts from the target. */
+  const dtMs = _easeLastMs ? clamp(t0 - _easeLastMs, 0, 1000) : 0;
+  _easeLastMs = t0;
+  const aFlash = dtMs ? 1 - Math.exp(-dtMs / FLASH_TAU_MS) : 1;
+  const aFlare = dtMs ? 1 - Math.exp(-dtMs / FLARE_TAU_MS) : 1;
+  if (_flashShown.length !== NC) _flashShown = new Float32Array(NC);
+  _flareShown += ((W.flareGlow || 0) - _flareShown) * aFlare;
   const tick = W._tickIndex || 0;
   const strokeFade = bakeCellColours._strokeAt === tick ? 1 : Math.exp(-0.14);
   bakeCellColours._strokeAt = tick;
@@ -590,12 +615,12 @@ export function bakeCellColours(_cellDat, opts = {}) {
     }
     const empH = W.empHalo?.[c] || 0;
     if (empH > 0.04 || (W._empPulse || 0) > 0.2) {
-      const k = clamp(Math.max(empH, (W._empPulse || 0) * 0.35), 0, 1) * 0.7;
+      const k = clamp(Math.max(empH, (W._empPulse || 0) * 0.35), 0, 1) * (_calmLights ? 0.28 : 0.7);
       col = [lerp(col[0], 90, k), lerp(col[1], 160, k), lerp(col[2], 255, k)];
     }
     const ix = W.ixFlash?.[c] || 0;
     if (ix > 0.05) {
-      const k = clamp(ix, 0, 1.4);
+      const k = clamp(ix, 0, 1.4) * (_calmLights ? 0.35 : 1);
       col = [lerp(col[0], 255, k), lerp(col[1], 140, k * 0.85), lerp(col[2], 40, k * 0.6)];
     }
     /* Player polity — soft warm rim so "us" is legible. */
@@ -647,9 +672,9 @@ export function bakeCellColours(_cellDat, opts = {}) {
     }
     /* The flare itself: stellar events wash the disc. Nuclear flash is local —
        keyed to the last detonation so the whole planet doesn't go white. */
-    const flare = W.flareGlow || 0;
+    const flare = _flareShown;
     if (flare > 0.02) {
-      const k = clamp(flare, 0, 1.2) * 0.35;
+      const k = clamp(flare, 0, 1.2) * FLARE_PEAK_K;
       col = [lerp(col[0], 255, k), lerp(col[1], 248, k), lerp(col[2], 220, k * 0.75)];
     }
     const blast = W._blastFlash || 0;
@@ -662,13 +687,14 @@ export function bakeCellColours(_cellDat, opts = {}) {
           + DIR[c * 3 + 2] * DIR[dc * 3 + 2];
         fall = Math.max(fall, clamp((dot - 0.72) / 0.28, 0, 1));
       }
-      const k = clamp(blast, 0, 1.2) * fall * 0.7;
+      const k = clamp(blast, 0, 1.2) * fall * (_calmLights ? 0.28 : 0.7);
       col = [lerp(col[0], 255, k), lerp(col[1], 230, k * 0.9), lerp(col[2], 180, k * 0.55)];
     }
     /* Lightning. Outside the land branch on purpose — most of it is over water,
        which is where the cyclones are. A bolt is brief and very bright, so it
        reads on the day side too, but it is unmistakable on the night side. */
-    const flashL = W.flash?.[c] || 0;
+    _flashShown[c] += ((_calmLights ? 0 : (W.flash?.[c] || 0)) - _flashShown[c]) * aFlash;
+    const flashL = Math.min(FLASH_PEAK, _flashShown[c]);
     if (flashL > 0.02) {
       const k = clamp(flashL, 0, 1);
       col = [

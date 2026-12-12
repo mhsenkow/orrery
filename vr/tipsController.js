@@ -23,7 +23,7 @@ function setupTips() {
     'budget', 'autopilot',
     'pause', 'newseed', 'catbtn', 'catprev', 'catnext', 'worldchip',
     'docktoggle', 'dockfab', 'dockshrink', 'localfab', 'localpark', 'vrbtn', 'tourbtn',
-    'opacity', 'grid', 'xray', 'xrayAmt', 'viewClear', 'viewGhost', 'viewOrbitGuides', 'viewOpenKey', 'viewThought', 'viewThoughtMind',
+    'opacity', 'grid', 'xray', 'xrayAmt', 'viewClear', 'viewGhost', 'viewOrbitGuides', 'viewOpenKey', 'viewThought', 'viewThoughtMind', 'viewCalmLights', 'viewWatchOrigin',
     'lookPhoto', 'lookDiagram', 'cloudFree', 'canvasmode', 'rerolland', 'landshape', 'landpickbtn',
     'layeradd', 'layerdup', 'layerdel', 'layerup', 'layerdown', 'layerflatten',
     'layeropacity', 'layerblend', 'layerpaint', 'layerclipland', 'layerclearmask',

@@ -23,7 +23,9 @@ import {
   setCutawayOpen, toggleCutaway,
 } from './sim/cutaway.js';
 import { drawDescentContinuity } from './sim/descentBridge.js';
-import { canopySwayAtZoom, silhouetteRimStyle } from './sim/motionCraft.js';
+import { advanceGait, silhouetteRimStyle } from './sim/motionCraft.js';
+import { isCalmLights } from './planetPalette.js';
+import { pixelBudgetDpr, frameGovernorState } from './sim/scheduler.js';
 export { isCutawayOpen, setCutawayOpen, toggleCutaway };
 
 /** Frame ladder: I (icon) → C (metrics chip) → S → M → L → XL → Full.
@@ -485,7 +487,10 @@ export function layoutLocalPanel(panel, cvs, opts) {
   }
   cvs.style.width = size + 'px';
   cvs.style.height = size + 'px';
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = pixelBudgetDpr(size, size, {
+    phone: isPhone(),
+    shedLevel: frameGovernorState().shedLevel,
+  });
   const px = Math.round(size * dpr);
   if (cvs.width !== px || cvs.height !== px) {
     cvs.width = px;
@@ -787,18 +792,37 @@ export function drawLocalView(cvs, inspect, opts = {}) {
     if (!out && !hiFi) continue;
     ctx.save();
     if (!out) ctx.globalAlpha = 0.22;
-    if (hiFi && cellPx >= 8) castShadow(ctx, cx, cy, size, cellLight(m.cell));
+    const light = cellLight(m.cell);
+    /* Glyph-mode blob shadow too (not only hiFi ≥8px). */
+    if (cellPx >= 4) castShadow(ctx, cx, cy, size * (hiFi ? 1 : 0.7), light);
+    const terrainRgb = describeCell(m.cell, alpha)?.rgb || null;
+    const kindRgb = KIND_RGB[m.kind] || [125, 255, 106];
+    const rim = terrainRgb ? silhouetteRimStyle(kindRgb, terrainRgb) : null;
     if (hiFi) {
-      if (m.plan) drawCreature(ctx, m.plan, cx, cy, size, { flip, lean, ageFrac: m.age ? Math.min(1, 0.4 + m.age * 0.02) : 1 });
-      else drawSprite(ctx, m.kind, cx, cy, size, { flip, lean });
+      if (m.plan) {
+        drawCreature(ctx, m.plan, cx, cy, size, {
+          flip, lean: lean + (gait[0] || 0) * 0.02,
+          ageFrac: m.age ? Math.min(1, 0.4 + m.age * 0.02) : 1,
+          squash: m._antic ? 1 + m._antic : 1,
+        });
+      } else {
+        drawSprite(ctx, m.kind, cx, cy, size, { flip, lean });
+      }
+      if (rim?.needed) {
+        ctx.strokeStyle = rim.stroke;
+        ctx.lineWidth = Math.max(1.2, cellPx * 0.08);
+        ctx.beginPath();
+        ctx.arc(cx, cy, size * 0.52, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     } else {
-      const rgb = KIND_RGB[m.kind] || [125, 255, 106];
-      fillRGB(ctx, rgb[0], rgb[1], rgb[2]);
-      drawKindGlyph(ctx, cx, cy, cellPx, m.kind);
+      fillRGB(ctx, kindRgb[0], kindRgb[1], kindRgb[2]);
+      drawKindGlyph(ctx, cx, cy, cellPx, m.kind, terrainRgb);
     }
     drawActMark(ctx, cx, cy, size, m, dpr);
+    /* Follow ring shares descent herd badge gold language. */
     if (followId != null && m.id === followId) {
-      ctx.strokeStyle = 'rgba(180,255,160,0.9)';
+      ctx.strokeStyle = 'rgba(255,214,102,0.9)';
       ctx.lineWidth = Math.max(1.2, dpr);
       ctx.beginPath();
       ctx.arc(cx, cy, size * 0.78, 0, Math.PI * 2);
@@ -837,6 +861,17 @@ export function drawLocalView(cvs, inspect, opts = {}) {
     ctx.lineTo(ox + side * cellPx, cutLineY);
     ctx.stroke();
     ctx.setLineDash([]);
+  }
+  /* Mild exposure grade so the local map tracks globe pupil lag / terminator. */
+  const expo = opts.exposure;
+  if (Number.isFinite(expo) && Math.abs(expo - 1.05) > 0.05) {
+    const bright = expo > 1.05;
+    const a = Math.min(0.26, Math.abs(expo - 1.05) * 0.5);
+    ctx.save();
+    ctx.globalCompositeOperation = bright ? 'screen' : 'multiply';
+    ctx.fillStyle = bright ? `rgba(255,246,220,${a})` : `rgba(10,14,26,${a})`;
+    ctx.fillRect(ox, oy, side * cellPx, side * cellPx);
+    ctx.restore();
   }
   ctx.restore();
 
@@ -949,19 +984,15 @@ function entityBlend(m) {
 
 function entityGait(m, cueBoost = false) {
   if (reducedMotion() || m.behav === 'rest') return [0, 0];
-  const f = (m.plan?.stride || m.stride || 1);
-  let freq = (m.behav === 'flee' ? 11 : m.behav === 'hunt' ? 9 : 6.5)
-    * Math.pow(Math.max(0.2, f), -0.16);
-  let amp = m.behav === 'flee' ? 1.8 : m.behav === 'hunt' ? 1.45 : 1.1;
-  if (cueBoost) {
-    freq *= 1.4;
-    amp *= 1.85;
-  }
-  const bob = Math.sin(presentTime() * freq + (m.id || 0) * 0.2) * amp;
-  const leanX = (m.behav === 'flee' || cueBoost)
-    ? Math.cos(presentTime() * freq * 0.5) * (cueBoost ? 1.6 : 1.2)
-    : 0;
-  return [leanX, m.kind <= 2 ? 0 : bob];
+  /* Distance-driven phase from motionCraft (orbit parity) — no wall-clock foot-slide. */
+  const u = entityBlend(m);
+  const distMoved = u < 1 ? Math.max(0.002, (m.stride || 0.08) * (1 - u) * 0.35) : 0;
+  const headingRad = Number.isFinite(m.heading) ? m.heading : null;
+  const gait = advanceGait(m, distMoved, headingRad, 0.016);
+  const amp = cueBoost ? 2.2 : (m.kind <= 2 ? 0 : 1.4);
+  const leanX = (gait.bankRad || 0) * (cueBoost ? 6 : 4)
+    + ((m.behav === 'flee' || cueBoost) ? gait.bobY * 2.2 : 0);
+  return [leanX, gait.bobY * amp * 4];
 }
 
 /** Stamp density rungs. 0 colour · 1 grain · 2 sprites · 3 tile · 4 ground. */
@@ -1559,7 +1590,8 @@ function paintPlumes(ctx, ox, oy, cellPx, cells, side) {
 function paintCuePulse(ctx, ox, oy, cellPx, cells, side, kind) {
   if (!kind || kind === 'place' || reducedMotion()) return;
   const t = presentTime();
-  const pulse = 0.45 + 0.55 * Math.sin(t * 7);
+  /* Calm / photosensitivity: hold a steady wash instead of a ~1 Hz sine. */
+  const pulse = isCalmLights() ? 0.55 : (0.45 + 0.55 * Math.sin(t * 7));
   let rgba = null;
   if (kind === 'fire') rgba = [255, 120, 40, 0.18 + pulse * 0.22];
   else if (kind === 'smoke') rgba = [160, 150, 140, 0.12 + pulse * 0.16];
@@ -1787,7 +1819,8 @@ function weatherOverlay(ctx, ox, oy, cellPx, cells, side) {
           }
         }
       }
-      if (storm > 0.35 && sun < 0.05) {
+      /* Local storm hash flashes — off under Calm (orbit already gates bolts). */
+      if (!isCalmLights() && storm > 0.35 && sun < 0.05) {
         const flash = (hash2(c, (t * 8) | 0) & 31) === 0;
         if (flash) {
           ctx.fillStyle = 'rgba(230,240,255,0.55)';

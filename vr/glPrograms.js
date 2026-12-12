@@ -63,6 +63,7 @@ in vec3 vN; in vec4 vD; in vec3 vW; in vec2 vFUV; in vec3 vObj;
 uniform vec3 uSun, uCam, uAtmo; uniform float uDetail, uAtmoK, uNight, uDaisy, uOpacity, uXRay, uEarth;
 uniform float uOzone, uAerosol, uMag, uTime, uHaze, uExposure, uMoon;
 uniform float uStorm, uCloudShadow, uMagTilt; uniform float uGrain;
+uniform float uCalm;
 uniform float uLook, uCloudFree;
 uniform sampler2D uField0; uniform sampler2D uField1; uniform sampler2D uField2;
 uniform vec2 uAtlasSize;
@@ -150,9 +151,10 @@ void main(){
   const float MID_F = 26.0, FINE_F = 130.0;
   float px = max(length(fwidth(vObj)), 1e-6);
   /* Fade a layer out well before one of its periods drops to a pixel — a noise
-     octave near the Nyquist limit is speckle, not ground. */
-  float midFade  = uGrain * (1.0 - smoothstep(0.06, 0.20, px * MID_F));
-  float fineFade = uGrain * (1.0 - smoothstep(0.06, 0.20, px * FINE_F));
+     octave near the Nyquist limit is speckle, not ground. Orbit stays clean:
+     mid/fine die earlier so hold-distance does not shimmer. */
+  float midFade  = uGrain * (1.0 - smoothstep(0.045, 0.16, px * MID_F));
+  float fineFade = uGrain * (1.0 - smoothstep(0.04, 0.14, px * FINE_F));
   float detFine = 0.5, detMid = 0.5;
   if (midFade > 0.004) detMid = fbm3(vObj * MID_F);
   if (fineFade > 0.004) detFine = fbm3(vObj * FINE_F + vec3(19.0, 4.0, 31.0));
@@ -206,13 +208,22 @@ void main(){
   // shadow — strongest at low sun, exactly like real relief.
   key *= 1.0 + slopeLit * 0.30 * (1.0 - nl * 0.55);
   ambient *= 1.0 - max(0.0, -slopeLit) * 0.10;
-  // PBR-ish roughness by surface type
+  // PBR-ish roughness by surface type (land / ice / desert, not water-only)
+  float bareLand = landMask * (1.0 - lifeGreen) * (1.0 - iceF);
+  float desertish = bareLand * smoothstep(0.55, 0.82, (biome.r + biome.g) * 0.5 - biome.b);
   float rough = mix(0.85, 0.08, waterMask * (1.0 - iceF));
   rough = mix(rough, 0.55, landMask * lifeGreen); // canopy softer
-  rough = mix(rough, 0.95, iceF * 0.7); // snow diffuse
+  rough = mix(rough, 0.72, bareLand * 0.85); // soil / rock
+  rough = mix(rough, 0.48, desertish); // arid specular kiss
+  rough = mix(rough, 0.22, iceF * landMask); // glacier facets
+  rough = mix(rough, 0.95, iceF * waterMask * 0.7); // snow pack diffuse
+  rough = mix(rough, 1.0, uLook); // diagram: kill specular
   // Day-side snow line: ice edge brightens so cryosphere reads from orbit without Lab.
   float snowLine = iceF * landMask * smoothstep(0.08, 0.45, iceF) * (0.35 + 0.65 * nl);
   base = mix(base, vec3(0.92, 0.95, 0.99), snowLine * 0.55);
+  // Ice shelf: colder Fresnel edge + darker water contrast at the pack margin
+  float shelfEdge = iceF * waterMask * smoothstep(0.15, 0.55, iceF) * (1.0 - uLook);
+  base = mix(base, vec3(0.06, 0.14, 0.22), shelfEdge * 0.22 * (1.0 - nl));
   float waterish = waterMask * (1.0 - iceF * 0.9) * (1.0 - lifeGreen * 0.5);
   float gloss = mix(8.0, 96.0, 1.0 - rough) * mix(1.0, 0.35, clamp(windF * 1.4, 0.0, 1.0));
   gloss = max(6.0, gloss);
@@ -231,15 +242,25 @@ void main(){
   float vis = (ndv / (ndv * (1.0 - kg) + kg)) * (ndl / (ndl * (1.0 - kg) + kg));
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(H, V), 0.0), 5.0);
   float glint = clamp(dGGX * vis * fres / (4.0 * ndv * max(ndl, 1e-3)) * ndl, 0.0, 4.5);
+  glint *= 1.0 - uLook; // diagram: no glitter
   /* Broad sheen off wind-roughened water — the part you see away from the
      glitter path itself, kept an order of magnitude below the lobe. */
   float sheen = pow(max(dot(N, H), 0.0), max(6.0, gloss * 0.2)) * (0.06 + windF * 0.16);
+  sheen *= 1.0 - uLook;
+  /* Land / ice Fresnel kiss + wet-ground specular after rain (no new textures). */
+  float landFres = pow(1.0 - ndv, 4.0) * bareLand * (0.04 + desertish * 0.06) * (1.0 - uLook);
+  float iceFres = pow(1.0 - ndv, 3.2) * iceF * landMask * 0.12 * (1.0 - uLook);
+  float wetSpec = pow(max(dot(N, H), 0.0), 28.0) * precipF * landMask * (1.0 - iceF)
+    * (0.08 + moistF * 0.12) * (1.0 - uLook) * ndl;
   vec3 col = base * (ambient + key + fill);
   col += vec3(0.98, 0.98, 1.0) * (glint * 0.85 + sheen) * waterish;
+  col += uAtmo * landFres * (0.35 + 0.45 * ndl);
+  col += vec3(0.78, 0.88, 1.0) * iceFres * (0.4 + 0.5 * ndl);
+  col += vec3(0.55, 0.62, 0.72) * wetSpec;
   /* Fresnel sky reflection: water gets brighter and bluer at grazing angles,
      which is most of why a real ocean is not a flat tinted disc. */
   float wFres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
-  col = mix(col, col * 0.72 + uAtmo * (0.30 + 0.45 * ndl), waterish * wFres * 0.75);
+  col = mix(col, col * 0.72 + uAtmo * (0.30 + 0.45 * ndl), waterish * wFres * 0.75 * (1.0 - uLook * 0.85));
   col += vec3(0.02,0.04,0.08)*(1.0-nl);
   // Sea-ice mosaic — floes + dark leads. Object space: the pack does not swim
   // across the ocean when the planet spins.
@@ -292,8 +313,10 @@ void main(){
   float termBand = exp(-pow(nl - 0.05, 2.0) * 40.0);
   // Lightning gated by local storm (cloud × precip) — flashes where storms are
   float stormLocal = cloudF * max(precipF, 0.12) * max(uStorm, 0.15);
-  float stormFlash = smoothstep(0.978, 0.996, fract(sin(dot(vObj.xy * 40.0 + cloudF * 9.0, vec2(12.9898,78.233)) + uTime*41.0)*43758.5453));
-  col += vec3(0.8, 0.88, 1.0) * stormFlash * stormLocal * (night + termBand*0.55) * 1.6;
+  // Slow storm glow, not a per-frame hash: two sines at about 0.1 Hz and 0.06 Hz
+  // with a spatial drift. Peak 0.25; off under Calm lights (uCalm = 1).
+  float stormPulse = clamp(0.5 + 0.25 * sin(uTime * 0.6 + vObj.x * 9.0) + 0.25 * sin(uTime * 0.37 + vObj.y * 7.0 + cloudF * 4.0), 0.0, 1.0);
+  col += vec3(0.8, 0.88, 1.0) * stormPulse * 0.25 * stormLocal * (1.0 - uCalm) * (night + termBand*0.55);
   float rim=pow(1.0-max(dot(N,V),0.0), 4.2);
   float rim2=pow(1.0-max(dot(N,V),0.0), 7.0);
   // Bruneton-ish transmittance + multiple scatter
@@ -324,14 +347,16 @@ void main(){
   vec3 Nm = normalize(vec3(N.x*ct + N.y*st, -N.x*st + N.y*ct, N.z));
   float magLat = abs(Nm.y);
   float oval = exp(-pow(magLat - 0.72, 2.0) * 80.0) * uMag;
-  float aurPulse = 0.65 + 0.35 * sin(uTime * 2.1 + N.x * 12.0);
-  col += vec3(0.2, 0.95, 0.55) * oval * night * aurPulse * 0.55;
-  col += vec3(0.55, 0.25, 0.95) * oval * night * (1.0-aurPulse) * 0.25 * uMag;
+  float aurPulse = mix(0.65 + 0.35 * sin(uTime * 2.1 + N.x * 12.0), 0.85, uCalm);
+  col += vec3(0.2, 0.95, 0.55) * oval * night * aurPulse * 0.55 * mix(1.0, 0.45, uCalm);
+  col += vec3(0.55, 0.25, 0.95) * oval * night * (1.0-aurPulse) * 0.25 * uMag * (1.0 - uCalm);
   float dusk = exp(-pow(nl - 0.03, 2.0) * 85.0);
   col = mix(col, col * vec3(1.45, 0.70, 0.32), dusk * landMask * (1.0 - iceF) * 0.5);
   float term = smoothstep(-0.18 - uAerosol * 0.25, 0.22 + uAtmoK * 0.12, nl);
   col *= 0.42 + 0.58 * term;
-  col *= 1.0 + uLook * 0.12;
+  /* Diagram look: flatter albedo, instrument-honest (less photo contrast). */
+  col *= 1.0 + uLook * 0.08;
+  col = mix(col, base * (0.55 + 0.45 * wrap), uLook * 0.42);
 ` + BRUSH_IMPULSE_DECAL_GLSL + `
   col = tonemap(col * uExposure);
   o=vec4(col, uOpacity);
@@ -343,7 +368,7 @@ out vec3 vN; out vec3 vW;
 void main(){ vN=normalize(uNrmMat*aPos); vW=(uModel*vec4(aPos,1.0)).xyz; gl_Position=uMVP*vec4(aPos,1.0); }
 `, F_HEAD + `
 in vec3 vN; in vec3 vW;
-uniform vec3 uSun, uCam, uAtmo; uniform float uAtmoK, uOzone, uAerosol, uMag, uTime;
+uniform vec3 uSun, uCam, uAtmo; uniform float uAtmoK, uOzone, uAerosol, uMag, uTime, uCalm;
 uniform float uExposure;
 out vec4 o;
 vec3 tonemap(vec3 x){
@@ -375,8 +400,8 @@ void main(){
   // Aurora contribution on shell
   float magLat=abs(N.y);
   float oval=exp(-pow(magLat-0.72,2.0)*70.0)*uMag;
-  float pulse=0.6+0.4*sin(uTime*2.0+N.x*10.0);
-  col += vec3(0.25,1.0,0.55)*oval*(1.0-lit)*pulse*0.7;
+  float pulse=mix(0.6+0.4*sin(uTime*2.0+N.x*10.0), 0.85, uCalm);
+  col += vec3(0.25,1.0,0.55)*oval*(1.0-lit)*pulse*0.7*mix(1.0, 0.4, uCalm);
   /* The shell used to be added, raw and unbounded, on top of a surface that had
      already been tonemapped — which is why the sunward limb clipped to white.
      Run it through the same curve and the same exposure, then premultiply so the
@@ -512,8 +537,12 @@ void main(){
   if(vHide > 0.5) discard;
   vec4 t=texture(uTex,vUV);
   if(t.a<0.45 || uFade<0.01) discard;
-  float lit=0.42+0.58*clamp(dot(normalize(vUp),uSun)*0.5+0.5,0.0,1.0);
-  o=vec4(t.rgb*vTint*lit, t.a*uFade);
+  float wrap=clamp(dot(normalize(vUp),uSun)*0.5+0.5,0.0,1.0);
+  float lit=0.42+0.58*wrap;
+  /* Soft rim toward sun so orbit sprites match planet wrap lighting. */
+  float rim=pow(1.0-wrap, 2.2)*0.22;
+  vec3 rgb=t.rgb*vTint*lit + vec3(0.55,0.72,1.0)*rim;
+  o=vec4(rgb, t.a*uFade);
 }`);
 
   meshProg = prog(V_HEAD + `
@@ -536,14 +565,15 @@ void main(){ gl_Position=uVP*vec4(aPos,1.0); gl_PointSize=aMag*2.6; vM=aMag; }
 `, F_HEAD + `
 in float vM; out vec4 o;
 uniform float uTime;
+uniform float uCalm;
 void main(){
   vec2 d=gl_PointCoord-0.5;
   float a=smoothstep(0.5,0.05,length(d));
   // Color temperature variation — bright stars tend warm, dim stars cool
   float warm = fract(vM * 7.31) * 0.4;
   vec3 tint = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.88, 0.72), warm);
-  // Subtle scintillation — atmospheric seeing
-  float twinkle = 0.88 + 0.12 * sin(uTime * (2.8 + vM * 1.7) + vM * 43.0);
+  // Subtle scintillation — off under Calm lights
+  float twinkle = mix(0.88 + 0.12 * sin(uTime * (2.8 + vM * 1.7) + vM * 43.0), 1.0, uCalm);
   o=vec4(tint * vM * a * twinkle, a);
 }`);
 

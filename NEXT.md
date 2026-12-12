@@ -12,14 +12,14 @@ One backlog. Capacity is the first ninety seconds, not the dock.
 |---|---|---|---|
 | 1 | **Playtest cohort n≥6** | Harness exists; no human rows yet. | Six rows in [`PLAYTESTS.md`](PLAYTESTS.md) with comfort + 90s + legibility. |
 | 2 | **Pause Dark expansion** | War modules outran the pillars. | No new Dark features until playtest rows land. |
-| 3 | **Enable GPU CI runner** | Workflow exists; needs float-FB host. | Repo var `ORRERY_REQUIRE_GPU=1` on a runner that passes `parity:gpu`. |
-| 4 | **Runtime alloc counter** | Static lint landed; E9 wants per-tick counts. | Profiler / `--trace` budget under golden. |
+| 3 | **Re-measure weather flash on live** | Calm streak pass landed (non-additive currents, slow advect). | Under Calm, `pitch=currents` flash samples <3/s on Pages. |
+| 4 | **Runtime alloc counter** | `noteAlloc` API + static lint; E9 wants per-tick budgets. | Profiler / `--trace` budget under golden. |
 | 5 | **Venus GPGPU thick-air parity** | CPU isothermal; shader may still band. | GPU path matches trop–pole band when float-FB exists. |
-| 6 | **Tag scatter / present densest** | Overlay/core skipped as look. | Next densest modules tagged or justified. |
+| 6 | **Enable GPU CI runner** | Workflow exists; needs float-FB host. | Repo var `ORRERY_REQUIRE_GPU=1` on a runner that passes `parity:gpu`. |
 | 7 | **Ares summer column recovery** | Winter freezes ~28%; summer scale stays low. | Equinox / summer pressure rises toward mean. |
 | 8 | **Cryosphere Earth tighten** | IceFrac band OK; growth still sketchy inland. | Ice growth/melt closes remaining gap vs reference. |
 | 9 | **Commit / ship a build** | Quality + fidelity gates green; playtests pending. | Tag or release note after n≥6 rows. |
-| 10 | **Architecture next (P37 / R54)** | P24/R43/Q11 landed. | Request/apply for shared fields; shrink `main.js` toward wiring-only. |
+| 10 | **Look temporal / E30 wave** | Material LOD + descent + creatures capacity landed. | Promote render interpolation + dirty colour uploads from look-finesse audit when capacity frees. |
 
 ---
 
@@ -30,6 +30,10 @@ One backlog. Capacity is the first ninety seconds, not the dock.
 **Quality Sixth-20** — catalogue + dark lazy-load, pinch descend, mid-run save, quota report, shelf in diagnostics, error-codes, HUD cadence, schema alloc, orphan-suites check.
 
 **Soft clouds** · **Fifth-20** · **Focus traps** · **Local cue sprites** · **First–Fourth**.
+
+**Perf/visuals capacity slice** — `perf-baseline.json` + smoke ratchet; frame/tick timing; skip origin by default + Watch formation; Calm lights default on (aurora/stars/pulses gated); pixel-budget DPR + catch-up tick cap. Full audit stays in the plan, not a new backlog file.
+
+**Look/feel finesse capacity** — weather currents non-additive under Calm; local storm/cue calm parity; land/ice Fresnel + diagram look; pupil exposure lag; `beginDescent` on keyboard/pinch; two-sided cam blend; `canopySwayAtZoom` + silhouette rims + distance gait; orbit entity rim light. Full 250 stays in-plan, not a new backlog file.
 
 See [`briefs/shipped.md`](briefs/shipped.md).
 

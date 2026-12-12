@@ -219,8 +219,17 @@ export function renderPostcardCanvas(sourceCanvas, meta, opts = {}) {
   return out;
 }
 
+/** Snapshot look knobs for a stable postcard / pitch capture (Calm + fixed exposure). */
+export function preparePostcardLook(S) {
+  if (!S) return;
+  S.calmLights = true;
+  S.exposure = 1.05;
+  S.exposureTarget = 1.05;
+}
+
 /** Export a burned-in postcard PNG and trigger download in browser. */
 export async function exportPostcardPng(sourceCanvas, W, opts = {}) {
+  if (opts.S) preparePostcardLook(opts.S);
   const meta = buildPostcardMetadata(W, opts);
   const cv = renderPostcardCanvas(sourceCanvas, meta, opts);
   if (!cv) return { ok: false, meta };

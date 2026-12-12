@@ -27,6 +27,11 @@ export async function runPitchShot(id, ctx) {
   S.pitchShot = true;
   holdMoment(true);
   setPaused(true);
+  /* Capture stability: Calm lights + fixed exposure so ledger / pitch frames
+     do not inherit operator-toggled glare or weather-streak strobe. */
+  S.calmLights = true;
+  S.exposure = 1.05;
+  S.exposureTarget = 1.05;
   closeLandPicker();
   closeDoor();
   document.getElementById('catpanel')?.classList.remove('open');

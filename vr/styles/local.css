@@ -95,6 +95,28 @@
     display:flex; align-items:center; gap:5px; flex:1 1 auto; min-width:0;
     justify-content:flex-start; overflow:hidden;
   }
+  #localbar .orbit-breadcrumb {
+    margin-left:4px;
+    padding:2px 7px;
+    min-height:22px;
+    border-radius:4px;
+    border:1px solid rgba(196,163,90,.45);
+    background:rgba(28,58,104,.68);
+    color:#e6f2ff;
+    font:600 9px/1.2 ui-monospace, Menlo, monospace;
+    cursor:pointer;
+  }
+  #localbar .orbit-breadcrumb:hover {
+    border-color:rgba(196,163,90,.75);
+    color:#fff6d8;
+  }
+  #localbar .orbit-breadcrumb:focus-visible {
+    outline:2px solid rgba(196,163,90,.9);
+    outline-offset:2px;
+  }
+  @media (pointer:coarse) {
+    #localbar .orbit-breadcrumb { min-height:44px; padding:8px 12px; font-size:11px; }
+  }
   #localbar .local-cluster {
     display:inline-flex; align-items:center; gap:2px; flex:0 0 auto;
     padding:2px; border-radius:7px;

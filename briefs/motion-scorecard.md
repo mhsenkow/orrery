@@ -15,7 +15,9 @@ Craft invariants for creature locomotion, surface motion, and silhouette readabi
 
 ## 4. Canopy Sway Distance Fade
 - Wind sway amplitude scales by `fade = clamp((cellPx - 10) / 26, 0, 1)` — completely calm at coarse/orbit scales (zero pixel shimmer), lushly animated in close localview.
+- **Wired:** `windSway` in [`vr/sim/present.js`](../vr/sim/present.js) calls `canopySwayAtZoom` so tree/stamp sway respects the fade.
 
 ## 5. Silhouette Readability Probe
 - Every creature sprite checks relative luminance contrast against its underlying tile (`silhouetteContrast(fgRgb, bgRgb)`).
 - Whenever contrast falls below `2.2:1` (e.g. pale polar fauna on snow or deep marine life on abyssal ocean), an adaptive dark/light silhouette rim outline engages automatically.
+- **Wired:** local glyph + hi-fi creature paths pass terrain `bgRgb` into `silhouetteRimStyle` ([`vr/localview.js`](../vr/localview.js)).

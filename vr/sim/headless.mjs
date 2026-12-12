@@ -98,7 +98,17 @@ if (typeof process !== 'undefined' && process.argv?.[1]?.includes('headless')) {
       ruleId: args.rule || 'terra',
       ticks: args.ticks || 100,
       deepTime: !!args.deep,
+      profile: !!args.profile,
     });
+    if (args.profile && report.ms) {
+      const rows = Object.entries(report.ms).sort((a, b) => b[1].mean - a[1].mean);
+      console.log(`profile · ticks=${report.ticks} · cells=${report.cells}`);
+      for (const [name, r] of rows) {
+        console.log(
+          `  ${name.padEnd(12)} mean=${r.mean.toFixed(3)} p50=${r.p50.toFixed(3)} p99=${r.p99.toFixed(3)} max=${r.max.toFixed(3)}`,
+        );
+      }
+    }
     console.log(JSON.stringify(report, null, 2));
   }
 }

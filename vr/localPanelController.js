@@ -656,8 +656,23 @@ export function wireLocalAndInput(APP) {
       if (!APP.S.localExpanded) {
         if (cell != null && cell >= 0) APP.lookAtCell(cell, { ms: 1400, descend: true, zoom: true });
         APP.S.localExpanded = true;
+        const reduce = typeof matchMedia === 'function'
+          && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const focus = (cell != null && cell >= 0)
+          ? cell
+          : (APP.S.focusCell ?? APP.S.pinCell ?? APP.S.kbCursor ?? 0);
+        beginDescent(APP.S, W, { focusCell: focus, reducedMotion: reduce });
+        syncOrbitBreadcrumb(document, () => {
+          APP.S.localExpanded = false;
+          returnToOrbit(APP.S, { reducedMotion: reduce });
+          syncOrbitBreadcrumb(document);
+          try { APP.applyLocalLayout(); } catch { expected('ORR-EXPECTED-LAYOUT', 'local layout'); }
+          APP.syncChromeFabs();
+        });
         try { APP.applyLocalLayout(); } catch { expected('ORR-EXPECTED-LAYOUT', 'local layout'); }
-        dispatchIntent('descend', { cell, via: 'pinch' }, 'touch');
+        const last = W.receipts?.[W.receipts.length - 1]?.tool;
+        APP.armLocalCue?.(focus, last);
+        dispatchIntent('descend', { cell: focus, via: 'pinch' }, 'touch');
         APP.announcePlanet('Pinch descend — local map');
         showErr('Pinched in — Esc or pinch-in to step back');
       } else {

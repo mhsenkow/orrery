@@ -246,8 +246,12 @@ function setupGodPanel() {
     if (!g.name) g.name = nameWorld(g.seed, g.landscape);
     const rule = rulesetFromGenesis(g);
     // Genesis Create always plays formation (unless ?skipOrigin=1).
-    try { sessionStorage.removeItem('orrery-origin-skip'); } catch { expected('ORR-EXPECTED-STORAGE', 'origin-skip clear'); }
+    let forceOrigin = true;
+    try {
+      if (new URL(location.href).searchParams.get('skipOrigin') === '1') forceOrigin = false;
+    } catch { expected('ORR-EXPECTED-URL', 'genesis skipOrigin'); }
     APP.runGenerate(g.seed, rule, {
+      forceOrigin,
       afterMeta() {
         APP.syncLandscapeUi(g.landscape);
         applyGenesisToWorld(W, g);

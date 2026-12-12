@@ -8,6 +8,7 @@ import { freshSeed } from './sim/rng.js';
 import { worldIdOf } from './sim/seedword.js';
 import { detectEnding, finaleArtefact, formatFinaleMarkdown } from './sim/finale.js';
 import { darkEnabled } from './sim/darkGate.js';
+import { expected } from './sim/report.js';
 import { refreshColours, remeshPlanet, setGlobeSubd, GLOBE_SUBD_ALLOWED, globeN, globeVertexCount, recommendGlobeSubd, effectiveGlobeSubd } from './render.js';
 import { TOOLS, setTool, activeTool, setScarcityMode, SCARCITY, scarcityMeta } from './tools.js';
 import { rulesetFromGenesis, applyGenesisToWorld, genesisFromPanel } from './sim/god/genesis.js';
@@ -26,6 +27,7 @@ import { syncTableFromShelf } from './sim/orreryTable.js';
 import { getGpgpu } from './sim/gpgpu/index.js';
 import { updateHUD } from './hud.js';
 import { PHONE_MQ, isPhone, syncPhoneUiClass, bindPhoneDockDrag } from './phoneLayout.js';
+import { setCalmLights } from './planetPalette.js';
 
 export function wireBootPanels(APP) {
   const TOOL_DESK = {
@@ -111,6 +113,30 @@ export function wireBootPanels(APP) {
     });
     APP.syncViewOverlayButtons('none');
     APP.bindOverlayTips();
+  }
+
+  /* Calm lights: remembered; first-run defaults ON (photosensitivity). */
+  const CALM_KEY = 'orrery-calm-lights';
+  let calmStored = null;
+  try { calmStored = localStorage.getItem(CALM_KEY); } catch { expected('ORR-EXPECTED-STORAGE', 'calm-lights read'); }
+  APP.S.calmLights = calmStored == null ? true : calmStored === '1';
+  setCalmLights(APP.S.calmLights);
+  const viewCalm = document.getElementById('viewCalmLights');
+  if (viewCalm) {
+    viewCalm.setAttribute('aria-pressed', APP.S.calmLights ? 'true' : 'false');
+    viewCalm.addEventListener('click', () => {
+      APP.S.calmLights = !APP.S.calmLights;
+      setCalmLights(APP.S.calmLights);
+      viewCalm.setAttribute('aria-pressed', APP.S.calmLights ? 'true' : 'false');
+      try { localStorage.setItem(CALM_KEY, APP.S.calmLights ? '1' : '0'); } catch { expected('ORR-EXPECTED-STORAGE', 'calm-lights write'); }
+      refreshColours(1);
+    });
+  }
+  const viewOrigin = document.getElementById('viewWatchOrigin');
+  if (viewOrigin) {
+    viewOrigin.addEventListener('click', () => {
+      APP.watchOriginCeremony?.();
+    });
   }
 
   const viewGuides = document.getElementById('viewOrbitGuides');
@@ -469,10 +495,20 @@ export function wireBootPanels(APP) {
   document.getElementById('labDiag')?.addEventListener('click', async () => {
     const { diagnosticsText, SESSION_ID } = await import('./sim/report.js');
     const { loadShelf } = await import('./sim/god/shelf.js');
+    // Warm the timing ring so the paste includes subsystem means (E2).
+    W._profileTicks = true;
     const shelf = loadShelf();
     const shelfLine = shelf.length
       ? shelf.slice(0, 8).map((e) => `${e.label || e.ruleId || '?'}@${e.seed ?? ''}`).join('; ')
       : '(empty)';
+    const ms = W._ms;
+    const msLine = ms
+      ? Object.entries(ms)
+        .sort((a, b) => b[1].mean - a[1].mean)
+        .slice(0, 8)
+        .map(([k, v]) => `${k}:${v.mean.toFixed(2)}`)
+        .join(' ')
+      : '—';
     const text = diagnosticsText({
       session: SESSION_ID,
       seed: W.seed,
@@ -485,6 +521,14 @@ export function wireBootPanels(APP) {
       tick: W._tickIndex | 0,
       droppedTicks: W._droppedTicks || 0,
       dropReason: W._dropReason || '—',
+      msFrame: W._msFrame != null ? W._msFrame.toFixed(2) : '—',
+      msSim: W._msSim != null ? Number(W._msSim).toFixed(2) : '—',
+      msColour: W._msColour != null ? Number(W._msColour).toFixed(2) : '—',
+      msRender: W._msRender != null ? Number(W._msRender).toFixed(2) : '—',
+      canvasMpx: W._canvasMpx ?? '—',
+      dpr: W._dpr ?? '—',
+      calm: APP.S.calmLights ? 'on' : 'off',
+      profile: msLine,
       dark: darkEnabled() ? 'on' : 'off',
       shelf: `${shelf.length} · ${shelfLine}`,
     });

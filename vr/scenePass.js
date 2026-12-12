@@ -14,6 +14,7 @@ import { packImpulseUniforms } from './sim/brushImpulse.js';
 import { wantsRings } from './sim/plevel.js';
 import { slotWorldPos, tickTable } from './sim/orreryTable.js';
 import { blackbodyRgb } from './sim/exophysics.js';
+import { setCalmLights } from './planetPalette.js';
 
 let _ctx = null;
 let _exposure = 1;
@@ -24,6 +25,8 @@ let ORIGIN_PT_COUNT = 0;
 const MVP = m4(), MODEL = m4(), NRM = new Float32Array(9), TMP = m4();
 const _TMP2 = m4(), _TMP3 = m4();
 const _defaultSun = new Float32Array([1, 0, 0]);
+// Calm lights for this frame (S.calmLights), read once in drawScenePass.
+let _calm = false;
 
 function atmoShellMul(R) {
   const k = R?.atmoStrength || 0;
@@ -97,10 +100,11 @@ function drawHostLights(proj, view, camPos, sun, scale, inXR) {
     gl.uniform3fv(bodyProg.u.uSun, toCam);
     gl.uniform3fv(bodyProg.u.uCam, camPos);
     gl.uniform3fv(bodyProg.u.uCol, rgb);
-    gl.uniform1f(bodyProg.u.uShine, bloom * 2.8);
+    // Softened default glare (#32); Calm cuts another 40%.
+    gl.uniform1f(bodyProg.u.uShine, bloom * 2.0 * (_calm ? 0.6 : 1));
     gl.uniform1f(bodyProg.u.uRough, 0.02);
     gl.uniform1f(bodyProg.u.uSeed, (teff % 17) + i * 0.3);
-    gl.uniform1f(bodyProg.u.uExposure, _exposure * (1 + bloom * 0.18));
+    gl.uniform1f(bodyProg.u.uExposure, _exposure * (1 + bloom * (_calm ? 0.08 : 0.12)));
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.sph);
     let l = gl.getAttribLocation(bodyProg, 'aPos');
     gl.enableVertexAttribArray(l);
@@ -123,6 +127,8 @@ function drawHostLights(proj, view, camPos, sun, scale, inXR) {
 }
 
 export function drawScenePass(ctx, proj, view, camPos, inXR, S, hands) {
+  _calm = !!S.calmLights;
+  setCalmLights(_calm);
   const {
     gl, buf, vIdx, FIELD_W, FIELD_H, fieldTex0, fieldTex1, fieldTex2,
     scatterTex, scatterMsTex, atlasTex, overlayMode,
@@ -160,6 +166,7 @@ export function drawScenePass(ctx, proj, view, camPos, inXR, S, hands) {
   gl.useProgram(starProg);
   m4mul(TMP, proj, view); gl.uniformMatrix4fv(starProg.u.uVP, false, TMP);
   if (starProg.u.uTime) gl.uniform1f(starProg.u.uTime, (S._t || 0) * 0.001);
+  if (starProg.u.uCalm) gl.uniform1f(starProg.u.uCalm, _calm ? 1 : 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, buf.star);
   gl.enableVertexAttribArray(starProg.a.aPos); gl.vertexAttribPointer(starProg.a.aPos, 3, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, buf.starMag);
@@ -292,6 +299,7 @@ export function drawScenePass(ctx, proj, view, camPos, inXR, S, hands) {
     gl.uniform1f(planetProg.u.uMag, mag);
   }
   if (planetProg.u.uTime) gl.uniform1f(planetProg.u.uTime, (S._t || 0) * 0.001);
+  if (planetProg.u.uCalm) gl.uniform1f(planetProg.u.uCalm, _calm ? 1 : 0);
   if (planetProg.u.uHaze) {
     const cv = climVisualBoost(S);
     const haze = Math.max(W.hazeAntiGreenhouse || 0, R.look?.haze || 0) + cv.cool;
@@ -307,7 +315,10 @@ export function drawScenePass(ctx, proj, view, camPos, inXR, S, hands) {
   // Sub-cell surface grain: off in XR (fill-rate) and off when the user has
   // asked for reduced motion, since the fine octave shimmers on a spinning globe.
   if (planetProg.u.uGrain) {
-    gl.uniform1f(planetProg.u.uGrain, inXR ? 0.55 : (S.grain != null ? S.grain : 1));
+    const reduce = _calm || (typeof matchMedia === 'function'
+      && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const base = inXR ? 0.55 : (S.grain != null ? S.grain : 1);
+    gl.uniform1f(planetProg.u.uGrain, reduce ? 0 : base);
   }
   // Storm + cloud shadow uniforms — count convective cells
   let storm = 0, cloudMean = 0, cn = 0;
@@ -467,7 +478,7 @@ export function drawScenePass(ctx, proj, view, camPos, inXR, S, hands) {
     gl.uniformMatrix4fv(flatProg.u.uMVP, false, MVP);
     const act = Math.min(1,
       (W.life[_localFocus] || 0) + (W.ash?.[_localFocus] || 0) + (W.build?.[_localFocus] || 0));
-    const pulse = 0.82 + Math.sin(presentTime() * 2.15) * 0.16 * (0.35 + act);
+    const pulse = _calm ? 0.88 : (0.82 + Math.sin(presentTime() * 2.15) * 0.16 * (0.35 + act));
     gl.uniform4f(flatProg.u.uCol, 1.0, 0.82 + pulse * 0.08, 0.32 + pulse * 0.08, 0.62 + pulse * 0.32);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.localRim);
     gl.enableVertexAttribArray(flatProg.a.aPos); gl.vertexAttribPointer(flatProg.a.aPos, 3, gl.FLOAT, false, 0, 0);
@@ -490,12 +501,18 @@ export function drawScenePass(ctx, proj, view, camPos, inXR, S, hands) {
       gl.useProgram(flatProg);
       gl.uniformMatrix4fv(flatProg.u.uMVP, false, MVP);
       const oceanish = want !== 'wind';
-      if (oceanish) gl.uniform4f(flatProg.u.uCol, 0.45, 0.88, 0.95, overlayMode === 'current' ? 0.72 : 0.28);
-      else gl.uniform4f(flatProg.u.uCol, 0.92, 0.96, 1.0, 0.38);
+      /* Calm: normal alpha (not additive) + lower opacity — additive streaks on
+         currents pitch were the remaining >3 flashes/s source under Calm. */
+      const curA = _calm
+        ? (overlayMode === 'current' ? 0.34 : 0.14)
+        : (overlayMode === 'current' ? 0.72 : 0.28);
+      if (oceanish) gl.uniform4f(flatProg.u.uCol, 0.45, 0.88, 0.95, curA);
+      else gl.uniform4f(flatProg.u.uCol, 0.92, 0.96, 1.0, _calm ? 0.22 : 0.38);
       gl.bindBuffer(gl.ARRAY_BUFFER, buf.flowStreaks);
       gl.bufferData(gl.ARRAY_BUFFER, _flowBuf.subarray(0, FLOW_COUNT * 3), gl.DYNAMIC_DRAW);
       gl.enableVertexAttribArray(flatProg.a.aPos); gl.vertexAttribPointer(flatProg.a.aPos, 3, gl.FLOAT, false, 0, 0);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, _calm ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
       gl.depthMask(false);
       gl.drawArrays(gl.LINES, 0, FLOW_COUNT);
       gl.depthMask(true); gl.disable(gl.BLEND);
@@ -506,11 +523,12 @@ export function drawScenePass(ctx, proj, view, camPos, inXR, S, hands) {
       if (nW > 0 && overlayMode === 'wind') {
         gl.useProgram(flatProg);
         gl.uniformMatrix4fv(flatProg.u.uMVP, false, MVP);
-        gl.uniform4f(flatProg.u.uCol, 0.95, 0.97, 1.0, 0.42);
+        gl.uniform4f(flatProg.u.uCol, 0.95, 0.97, 1.0, _calm ? 0.24 : 0.42);
         gl.bindBuffer(gl.ARRAY_BUFFER, buf.flowStreaks);
         gl.bufferData(gl.ARRAY_BUFFER, _flowBuf.subarray(0, nW * 3), gl.DYNAMIC_DRAW);
         gl.enableVertexAttribArray(flatProg.a.aPos); gl.vertexAttribPointer(flatProg.a.aPos, 3, gl.FLOAT, false, 0, 0);
-        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, _calm ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
         gl.depthMask(false);
         gl.drawArrays(gl.LINES, 0, nW);
         gl.depthMask(true); gl.disable(gl.BLEND);
@@ -526,7 +544,7 @@ export function drawScenePass(ctx, proj, view, camPos, inXR, S, hands) {
     if (lifeN > 0 && !isPinnedEarth(W.rule)) {
       gl.useProgram(flatProg);
       gl.uniformMatrix4fv(flatProg.u.uMVP, false, MVP);
-      const pulse = 0.62 + Math.sin(presentTime() * 2.4) * 0.22;
+      const pulse = _calm ? 0.7 : (0.62 + Math.sin(presentTime() * 2.4) * 0.22);
       gl.uniform4f(flatProg.u.uCol, 0.42 + pulse * 0.25, 1.0, 0.38 + pulse * 0.15, 0.55 + pulse * 0.28);
       gl.bindBuffer(gl.ARRAY_BUFFER, buf.flowStreaks);
       gl.bufferData(gl.ARRAY_BUFFER, _lifeMarkBuf.subarray(0, lifeN * 3), gl.DYNAMIC_DRAW);
@@ -620,6 +638,7 @@ export function drawScenePass(ctx, proj, view, camPos, inXR, S, hands) {
       gl.uniform1f(atmoProg.u.uMag, mag);
     }
     if (atmoProg.u.uTime) gl.uniform1f(atmoProg.u.uTime, (S._t || 0) * 0.001);
+    if (atmoProg.u.uCalm) gl.uniform1f(atmoProg.u.uCalm, _calm ? 1 : 0);
     if (atmoProg.u.uExposure) gl.uniform1f(atmoProg.u.uExposure, _exposure);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.sph);
     gl.enableVertexAttribArray(atmoProg.a.aPos); gl.vertexAttribPointer(atmoProg.a.aPos, 3, gl.FLOAT, false, 0, 0);

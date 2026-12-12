@@ -211,3 +211,33 @@ export function frameGovernorState() {
   }
   return { p95: +p95.toFixed(2), shedLevel: _govShedLevel, samples: _govCount };
 }
+
+/** Runtime alloc counter (E9) — modules bump when they allocate on the tick path. */
+let _allocTick = 0;
+let _allocLast = 0;
+export function noteAlloc(n = 1) { _allocTick += n | 0; }
+export function takeAllocCount() {
+  _allocLast = _allocTick;
+  _allocTick = 0;
+  return _allocLast;
+}
+export function lastAllocCount() { return _allocLast; }
+
+/** Pixel budget for canvas backing store (Wave 3 #76–77). */
+export function pixelBudgetDpr(cssW, cssH, opts = {}) {
+  const phone = !!opts.phone;
+  const shed = opts.shedLevel | 0;
+  const maxMpx = phone ? 1.2 : 2.5;
+  const budget = maxMpx * 1e6 * (shed >= 2 ? 0.55 : shed >= 1 ? 0.75 : 1);
+  const area = Math.max(1, cssW * cssH);
+  const dprCap = phone ? 1.5 : 2;
+  const sys = (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) || 1;
+  const raw = Math.min(sys, dprCap);
+  const scaled = Math.sqrt(budget / area);
+  return clampDpr(Math.min(raw, scaled));
+}
+
+function clampDpr(d) {
+  if (!Number.isFinite(d) || d < 0.5) return 0.5;
+  return Math.min(2, d);
+}

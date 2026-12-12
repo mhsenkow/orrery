@@ -23,6 +23,10 @@ node scripts/visual-diff.mjs --dir tmp --baseline vr/data/visual-baselines
 | `europa-orbit` | `demo=1&skipOrigin=1&seed=42&pitch=europa` | 200 | 0.04% | 100.0% | 1.23 |
 | `daisyworld-orbit` | `demo=1&skipOrigin=1&seed=42&pitch=daisy` | 91 | 0.07% | 100.0% | 1.09 |
 
+## Machine sensitivity
+
+Baselines are pinned to the capture host (Chrome flags, GPU, timing). A clean `HEAD` may fail RMSE on another machine without a look change — re-bless only after a controlled same-host compare. Do not treat cross-machine FAIL as a ship blocker without that check.
+
 ## Quality Invariants
 
 - **Tonal spread** `p95 - p05 >= 35` (catches blank/black frames or stuck origin ceremony).

@@ -16,6 +16,9 @@ import { layoutTree, treeToSvg } from './sim/lifeGuide.js';
 import { encodeWorldId, decodeWorldId, parseWorldInput, worldIdOf } from './sim/seedword.js';
 import { formatDescent, camDistMin } from './sim/plevel.js';
 import { noteDroppedTicks } from './sim/meta.js';
+import {
+  recordFrameMs, frameGovernorState, pixelBudgetDpr, takeAllocCount,
+} from './sim/scheduler.js';
 import { detectEnding, finaleArtefact, formatFinaleMarkdown } from './sim/finale.js';
 import { darkEnabled } from './sim/darkGate.js';
 import {
@@ -787,7 +790,7 @@ function runGenerate(seed, ruleIn, opts = {}) {
     tutorial: W.rule?.tutorial,
   };
   const rule = mergeRunRule(ruleIn, session);
-  if (!opts.skipOrigin && wantsOriginCeremony(rule) && !S.originSketch) {
+  if (!opts.skipOrigin && (opts.forceOrigin || wantsOriginCeremony(rule)) && !S.originSketch) {
     beginOriginCeremony(seed, rule, opts.afterMeta);
     return;
   }
@@ -816,16 +819,13 @@ function runGenerate(seed, ruleIn, opts = {}) {
 }
 
 function wantsOriginCeremony(rule) {
+  /* Skip by default (perf/visuals #51). Opt in with ?origin=1 or Watch formation. */
   try {
     const url = new URL(location.href);
     if (url.searchParams.get('skipOrigin') === '1' || url.searchParams.get('pitch')) return false;
-    if (url.searchParams.get('origin') === '1') return true;
+    if (url.searchParams.get('origin') === '1') return !!(rule?.earthLike || rule?.thrive);
   } catch { expected('ORR-EXPECTED-URL', 'origin params'); }
-  if (!(rule?.earthLike || rule?.thrive)) return false;
-  try {
-    if (sessionStorage.getItem('orrery-origin-skip') === '1') return false;
-  } catch { expected('ORR-EXPECTED-STORAGE', 'origin-skip read'); }
-  return true;
+  return false;
 }
 
 function beginOriginCeremony(seed, rule, afterMeta = null) {
@@ -870,6 +870,14 @@ function skipOriginCeremony() {
   try { sessionStorage.setItem('orrery-origin-skip', '1'); } catch { expected('ORR-EXPECTED-STORAGE', 'origin-skip write'); }
   S.originSketch.skip();
   finishOriginCeremony();
+}
+
+/** Menu: replay the formation ceremony for the current seed/rule. */
+function watchOriginCeremony() {
+  if (S.originSketch) return;
+  const seed = W.seed ?? freshSeed();
+  const rule = W.rule || RULESETS.find((r) => r.id === 'terra') || RULESETS[0];
+  beginOriginCeremony(seed, rule, null);
 }
 
 /** Load a shelf / table slot onto the main planet. */
@@ -1018,6 +1026,7 @@ function syncChromeFabs() {
 }
 
 function flashChromeFast(el, ms = 180) {
+  if (S.calmLights) return;
   if (!el) return;
   el.classList.add('chrome-fast');
   clearTimeout(flashChromeFast._t);
@@ -1142,7 +1151,7 @@ const APP = {
   loadThoughtMind, updateThoughtMindHint, requestFace, setDayWatch,
   isDemoMode, beginHoldEarthLesson, resetCamPan, panGlobe,
   needGeom, refreshLayerPanel, bindLayerPanel, runGenerate,
-  skipOriginCeremony, loadTableSlot, stepPhoneLocalFrame, syncPhoneLocalChrome,
+  skipOriginCeremony, watchOriginCeremony, beginOriginCeremony, loadTableSlot, stepPhoneLocalFrame, syncPhoneLocalChrome,
   setPhoneDock, hideDockForOverlay, syncChromeFabs, flashChromeFast,
   parkLocalMap, unparkLocalMap, tuckLocalMap, syncToolRail,
   togglePause, setPaused, applyTimeRate, bindTimeRibbon,
@@ -1476,11 +1485,15 @@ function update(t) {
     }
     simAcc += dt * (W.fastForward ? 4 : 1);
     let simRan = false;
-    // Decoupled tick; skip if previous tick was heavy (budget ~8ms soft)
-    while (simAcc > 0.09) {
+    // Decoupled tick; cap catch-up so a slow tick cannot steal the frame (E32).
+    const maxCatchUp = (W._msSim > 12 || W.fastForward) ? 1 : 2;
+    let caught = 0;
+    while (simAcc > 0.09 && caught < maxCatchUp) {
       simAcc -= 0.09;
+      caught++;
       const t0 = performance.now();
       simTick(); // agentsTick + fireTick run inside it now — see world.js
+      takeAllocCount();
       simRan = true;
       uploadEntities();
       if (W._buildsDirty) { needGeom(); W._buildsDirty = false; }
@@ -1494,9 +1507,17 @@ function update(t) {
       } // never block frames — but record the miss
       S.simAlpha = 0;
     }
+    if (simAcc > 0.09) {
+      noteDroppedTicks(W, Math.max(1, (simAcc / 0.09) | 0));
+      simAcc = 0;
+    }
+    /* Colour bake budget (E70): full rebake after sim; skip alpha tween if last bake was heavy. */
+    const colourBudget = 6;
     if (simRan) refreshColours(1);
     S.simAlpha = Math.min(1, S.simAlpha + dt * 11);
-    if (!simRan && S.simAlpha < 0.99) refreshColours(S.simAlpha);
+    if (!simRan && S.simAlpha < 0.99 && (W._msColour == null || W._msColour < colourBudget)) {
+      refreshColours(S.simAlpha);
+    }
   }
 
   if (geomDirty) { rebuildGeometry(); refreshColours(1); geomDirty = false; }
@@ -1537,7 +1558,8 @@ function update(t) {
   const blastPunch = Math.min(0.55, (W._blastPunch || 0) + (W._blastFlash || 0) * 0.18);
   S.exposureTarget = baseExpo * (1.15 - nightish * 0.25) * (S.ceremonyUntil > performance.now() ? 1.08 : 1)
     * (1 + blastPunch * 0.28);
-  S.exposure = (S.exposure ?? S.exposureTarget) + (S.exposureTarget - (S.exposure ?? S.exposureTarget)) * Math.min(1, dt * (blastPunch > 0.15 ? 3.2 : 1.8));
+  /* Pupil lag: slower adaptation than the old near-instant phys (blast still snaps). */
+  S.exposure = (S.exposure ?? S.exposureTarget) + (S.exposureTarget - (S.exposure ?? S.exposureTarget)) * Math.min(1, dt * (blastPunch > 0.15 ? 3.2 : 0.55));
 
   audioUpdate(S._localFocus);
 
@@ -1559,6 +1581,7 @@ function update(t) {
         followId: S.follow?.id,
         net: S.canvasMode,
         cueKind: (S.localCueUntil && performance.now() < S.localCueUntil) ? S.localCueKind : null,
+        exposure: S.exposure,
       }) : null;
       const prevFocus = S._localFocus;
       updateLocalHighlight(patch, S.localGlobe);
@@ -1796,6 +1819,16 @@ function descendKeyboard() {
   lookAtCell(cell, { ms: 1800, descend: true, zoom: true });
   S.localExpanded = true;
   if (S.localParked) unparkLocalMap();
+  const reduce = typeof matchMedia === 'function'
+    && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  beginDescent(S, W, { focusCell: cell, reducedMotion: reduce });
+  syncOrbitBreadcrumb(document, () => {
+    S.localExpanded = false;
+    returnToOrbit(S, { reducedMotion: reduce });
+    syncOrbitBreadcrumb(document);
+    try { applyLocalLayout(); } catch { expected('ORR-EXPECTED-LAYOUT', 'local layout'); }
+    syncChromeFabs();
+  });
   try { applyLocalLayout(); } catch { expected('ORR-EXPECTED-LAYOUT', 'local layout'); }
   const last = W.receipts?.[W.receipts.length - 1]?.tool;
   armLocalCue(cell, last);
@@ -1955,9 +1988,9 @@ export function boot() {
   endBootDeferral();
   // P21/P41 — opt-in asserts via ?assert=1 (wrap only when requested — Proxy costs generate)
   try {
-    if (new URLSearchParams(location.search).get('assert') === '1') {
-      enableWorldAsserts(W, true);
-    }
+    const q = new URLSearchParams(location.search);
+    if (q.get('assert') === '1') enableWorldAsserts(W, true);
+    if (q.get('profile') === '1') W._profileTicks = true;
   } catch { expected('ORR-EXPECTED-URL', 'assert param'); }
   const cvs = document.getElementById('c');
   const bootN = parseInt(document.getElementById('simN')?.value || '96', 10);
@@ -2094,17 +2127,30 @@ export function boot() {
 }
 
 function resize() {
-  const d = Math.min(devicePixelRatio || 1, 2);
+  const gov = frameGovernorState();
+  const d = pixelBudgetDpr(innerWidth, innerHeight, {
+    phone: isPhone(),
+    shedLevel: gov.shedLevel,
+  });
+  S._dpr = d;
   const w = Math.floor(innerWidth * d), h = Math.floor(innerHeight * d);
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+    W._canvasMpx = +((w * h) / 1e6).toFixed(2);
+    W._dpr = d;
+  }
 }
 addEventListener('resize', resize);
 
 function desktopFrame(t) {
   if (xrSession) return;
   requestAnimationFrame(desktopFrame);
+  const frameT0 = performance.now();
   resize();
+  const simT0 = performance.now();
   update(t);
+  const simMs = performance.now() - simT0;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.viewport(0, 0, canvas.width, canvas.height);
   const sky = W.rule.sky;
@@ -2115,7 +2161,15 @@ function desktopFrame(t) {
   const eye = [0, 0.28, S.camDist];
   m4persp(PROJ, CAM_FOV, canvas.width / canvas.height, 0.02, 900);
   m4lookAt(VIEW, eye, [0, 0, 0], [0, 1, 0]);
+  const drawT0 = performance.now();
   drawScene(PROJ, VIEW, eye, false, S, hands);
+  const drawMs = performance.now() - drawT0;
+  const frameMs = performance.now() - frameT0;
+  W._msFrame = frameMs;
+  W._msRender = drawMs;
+  W._msSimFrame = simMs;
+  const gov = recordFrameMs(frameMs, 16.7);
+  W._frameGov = gov;
 }
 
 
